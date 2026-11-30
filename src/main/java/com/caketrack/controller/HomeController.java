@@ -1,8 +1,10 @@
 package com.caketrack.controller;
 
+import com.caketrack.model.EstadoPedido;
 import com.caketrack.model.Ingrediente;
 import com.caketrack.model.Producto;
 import com.caketrack.repository.IngredienteRepository;
+import com.caketrack.repository.PedidoRepository;
 import com.caketrack.repository.ProductoRepository;
 import com.caketrack.repository.UsuarioRepository;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -20,13 +22,16 @@ public class HomeController {
     private final ProductoRepository productoRepository;
     private final IngredienteRepository ingredienteRepository;
     private final UsuarioRepository usuarioRepository;
+    private final PedidoRepository pedidoRepository;
 
     public HomeController(ProductoRepository productoRepository,
                           IngredienteRepository ingredienteRepository,
-                          UsuarioRepository usuarioRepository) {
+                          UsuarioRepository usuarioRepository,
+                          PedidoRepository pedidoRepository) {
         this.productoRepository = productoRepository;
         this.ingredienteRepository = ingredienteRepository;
         this.usuarioRepository = usuarioRepository;
+        this.pedidoRepository = pedidoRepository;
     }
 
     @GetMapping("/")
@@ -49,6 +54,9 @@ public class HomeController {
 
     @GetMapping("/inicio")
     public String inicio(Model model) {
+        model.addAttribute("pedidosPendientesAbono", pedidoRepository.findByEstadoOrderByFechaCreacionAsc(EstadoPedido.PENDIENTE_ABONO).size());
+        model.addAttribute("pedidosEnCocina", pedidoRepository.findByEstadoInOrderByFechaEntregaAsc(
+                List.of(EstadoPedido.EN_COLA, EstadoPedido.EN_PREPARACION, EstadoPedido.HORNEANDO)).size());
         model.addAttribute("totalUsuarios", usuarioRepository.count());
         model.addAttribute("ingredientesEnAlerta", ingredienteRepository.findAll().stream()
                 .filter(Ingrediente::isBajoStockMinimo)

@@ -64,11 +64,45 @@
             </div>
         </div>
 
-        <div class="col" sec:authorize="hasRole('CAJERO')">
+        <div class="col" sec:authorize="hasAnyRole('CAJERO', 'ADMIN')">
             <div class="tarjeta-panel h-100">
                 <i class="bi bi-cash-coin"></i>
-                <h2 class="h5">Atención al cliente</h2>
-                <p class="small mb-0">Usa el catálogo para informar a los clientes sobre precios y disponibilidad.</p>
+                <h2 class="h5">Caja</h2>
+                <p class="small">
+                    Pedidos pendientes de abono:
+                    <strong th:text="${pedidosPendientesAbono}">0</strong>
+                </p>
+                <a class="btn btn-outline-berry btn-sm" th:href="@{/caja/validacion-abonos}">Ir a caja</a>
+            </div>
+        </div>
+
+        <div class="col" sec:authorize="hasAnyRole('PASTELERO', 'ADMIN')">
+            <div class="tarjeta-panel h-100">
+                <i class="bi bi-fire"></i>
+                <h2 class="h5">Cocina</h2>
+                <p class="small">
+                    Pedidos en producción:
+                    <strong th:text="${pedidosEnCocina}">0</strong>
+                </p>
+                <a class="btn btn-outline-berry btn-sm" th:href="@{/cocina/kds}">Abrir tablero KDS</a>
+            </div>
+        </div>
+
+        <div class="col" sec:authorize="hasAnyRole('CLIENTE', 'CAJERO', 'ADMIN')">
+            <div class="tarjeta-panel h-100">
+                <i class="bi bi-cart-plus"></i>
+                <h2 class="h5">Ordenar</h2>
+                <p class="small">Elige tus tortas y postres, o pide una torta personalizada.</p>
+                <a class="btn btn-outline-berry btn-sm" th:href="@{/pedidos/nuevo}">Nuevo pedido</a>
+            </div>
+        </div>
+
+        <div class="col" sec:authorize="hasRole('CLIENTE')">
+            <div class="tarjeta-panel h-100">
+                <i class="bi bi-receipt"></i>
+                <h2 class="h5">Mis pedidos</h2>
+                <p class="small">Revisa el estado y el saldo de tus pedidos.</p>
+                <a class="btn btn-outline-berry btn-sm" th:href="@{/mis-pedidos}">Ver mis pedidos</a>
             </div>
         </div>
     </div>

@@ -5,109 +5,151 @@
 <div th:replace="~{fragments/layout :: anuncio}"></div>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main class="container py-4">
-    <h1 class="h3 mb-3">Gestión de usuarios</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <p class="etiqueta mb-1">Administración</p>
+            <h1 class="h3 mb-0">Usuarios</h1>
+        </div>
+        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalCrear">
+            <i class="bi bi-person-plus"></i> Nuevo usuario
+        </button>
+    </div>
 
-    <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
-    <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
 
-    <div class="row g-4">
-        <div class="col-12 col-lg-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h2 class="h5 mb-3" th:text="${edicion} ? 'Editar usuario' : 'Nuevo usuario'">Nuevo usuario</h2>
-
-                    <form th:unless="${edicion}" th:action="@{/admin/usuarios/crear}" method="post">
-                        <div class="mb-3">
-                            <label for="nombre" class="form-label">Nombre</label>
-                            <input type="text" class="form-control" id="nombre" name="nombre"
-                                   th:value="${nombre}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="correo" class="form-label">Correo electrónico</label>
-                            <input type="email" class="form-control" id="correo" name="correo"
-                                   th:value="${correo}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Contraseña inicial</label>
-                            <input type="password" class="form-control" id="password" name="password"
-                                   minlength="8" required>
-                            <div class="form-text">Mínimo 8 caracteres.</div>
-                        </div>
-                        <div class="mb-3">
-                            <label for="rolNuevo" class="form-label">Rol</label>
-                            <select class="form-select" id="rolNuevo" name="rol" required>
-                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
-                                        th:selected="${r == rol}">ROL</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Crear usuario</button>
-                    </form>
-
-                    <form th:if="${edicion}" th:action="@{/admin/usuarios/{id}/editar(id=${id})}" method="post">
-                        <div class="mb-3">
-                            <label for="nombreEdit" class="form-label">Nombre</label>
-                            <input type="text" class="form-control" id="nombreEdit" name="nombre"
-                                   th:value="${nombre}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="correoEdit" class="form-label">Correo electrónico</label>
-                            <input type="email" class="form-control" id="correoEdit" name="correo"
-                                   th:value="${correo}" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="rolEdit" class="form-label">Rol</label>
-                            <select class="form-select" id="rolEdit" name="rol" required>
-                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
-                                        th:selected="${r == rol}">ROL</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Guardar cambios</button>
-                        <a class="btn btn-link w-100 mt-2" th:href="@{/admin/usuarios}">Cancelar</a>
-                    </form>
-                </div>
-            </div>
+    <div class="card">
+        <div class="table-responsive" th:if="${not #lists.isEmpty(usuarios)}">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td th:text="${u.nombre}">Nombre</td>
+                    <td th:text="${u.correo}">correo</td>
+                    <td><span class="badge bg-secondary" th:text="${u.rol}">ROL</span></td>
+                    <td>
+                        <span class="badge bg-success" th:if="${u.activo}"><i class="bi bi-check-circle"></i> Activo</span>
+                        <span class="badge bg-danger" th:unless="${u.activo}"><i class="bi bi-slash-circle"></i> Inactivo</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}"
+                           th:attr="aria-label='Editar ' + ${u.nombre}">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                        <form class="d-inline" th:action="@{/admin/usuarios/{id}/toggle-activo(id=${u.id})}" method="post"
+                              th:attr="data-confirmar=${u.activo ? '¿Desactivar la cuenta de ' + u.nombre + '?' : null}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${u.activo} ? 'btn-outline-danger' : 'btn-outline-success'">
+                                <i class="bi" th:classappend="${u.activo} ? 'bi-toggle-on' : 'bi-toggle-off'"></i>
+                                <span th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</span>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
 
-        <div class="col-12 col-lg-8">
-            <div class="card shadow-sm">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                        <tr>
-                            <th>Nombre</th>
-                            <th>Correo</th>
-                            <th>Rol</th>
-                            <th>Estado</th>
-                            <th class="text-end">Acciones</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="u : ${usuarios}">
-                            <td th:text="${u.nombre}">Nombre</td>
-                            <td th:text="${u.correo}">correo</td>
-                            <td><span class="badge bg-secondary" th:text="${u.rol}">ROL</span></td>
-                            <td>
-                                <span class="badge bg-success" th:if="${u.activo}">Activo</span>
-                                <span class="badge bg-danger" th:unless="${u.activo}">Inactivo</span>
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <a class="btn btn-sm btn-outline-primary"
-                                   th:href="@{/admin/usuarios/{id}/editar(id=${u.id})}">Editar</a>
-                                <form class="d-inline" th:action="@{/admin/usuarios/{id}/toggle-activo(id=${u.id})}"
-                                      method="post">
-                                    <button type="submit" class="btn btn-sm"
-                                            th:classappend="${u.activo} ? 'btn-outline-danger' : 'btn-outline-success'"
-                                            th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
-                                </form>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="text-center py-5" th:if="${#lists.isEmpty(usuarios)}">
+            <i class="bi bi-people display-4 text-muted d-block mb-3"></i>
+            <p class="mb-1">Aún no hay usuarios registrados.</p>
+            <p class="form-text mb-3">Crea la primera cuenta para tu equipo.</p>
+            <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalCrear">
+                <i class="bi bi-person-plus"></i> Crear el primer usuario
+            </button>
         </div>
     </div>
 </main>
+
+<!-- Modal de creación -->
+<div class="modal fade" id="modalCrear" tabindex="-1" aria-labelledby="modalCrearTitulo" aria-hidden="true"
+     th:attr="data-abrir=${edicion == null and error != null}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/admin/usuarios/crear}" method="post">
+                <div class="modal-header">
+                    <h2 class="h5 mb-0" id="modalCrearTitulo">Nuevo usuario</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" th:value="${nombre}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="correo" class="form-label">Correo electrónico</label>
+                        <input type="email" class="form-control" id="correo" name="correo" th:value="${correo}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña inicial</label>
+                        <input type="password" class="form-control" id="password" name="password" minlength="8" required>
+                        <div class="form-text">Mínimo 8 caracteres.</div>
+                    </div>
+                    <div class="mb-0">
+                        <label for="rolNuevo" class="form-label">Rol</label>
+                        <select class="form-select" id="rolNuevo" name="rol" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                    th:selected="${edicion == null and r == rol}">ROL</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-outline-primary">Crear usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de edición (solo cuando se edita un usuario) -->
+<div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="modalEditarTitulo" aria-hidden="true"
+     data-abrir="true" th:if="${edicion}">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form th:action="@{/admin/usuarios/{id}/editar(id=${id})}" method="post">
+                <div class="modal-header">
+                    <h2 class="h5 mb-0" id="modalEditarTitulo">Editar usuario</h2>
+                    <a class="btn-close" th:href="@{/admin/usuarios}" aria-label="Cerrar"></a>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nombreEdit" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="nombreEdit" name="nombre" th:value="${nombre}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="correoEdit" class="form-label">Correo electrónico</label>
+                        <input type="email" class="form-control" id="correoEdit" name="correo" th:value="${correo}" required>
+                    </div>
+                    <div class="mb-0">
+                        <label for="rolEdit" class="form-label">Rol</label>
+                        <select class="form-select" id="rolEdit" name="rol" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"
+                                    th:selected="${r == rol}">ROL</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <a class="btn btn-link" th:href="@{/admin/usuarios}">Cancelar</a>
+                    <button type="submit" class="btn btn-outline-primary">Guardar cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div th:replace="~{fragments/layout :: pie}"></div>
+<script>
+    document.querySelectorAll('[data-abrir="true"]').forEach(function (modal) {
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
+</script>
 </body>
 </html>

@@ -163,6 +163,19 @@ public class Pedido {
         return requeridas;
     }
 
+    public List<String> resumenInsumos() {
+        Map<Long, BigDecimal> cantidades = cantidadesRequeridasPorIngrediente();
+        Map<Long, String> lineas = new TreeMap<>();
+        for (DetallePedido detalle : detalles) {
+            for (RecetaItem item : detalle.getProducto().getReceta()) {
+                Ingrediente ingrediente = item.getIngrediente();
+                lineas.computeIfAbsent(ingrediente.getId(), id -> ingrediente.getNombre() + ": "
+                        + cantidades.get(id).stripTrailingZeros().toPlainString() + " " + ingrediente.getUnidadMedida());
+            }
+        }
+        return new ArrayList<>(lineas.values());
+    }
+
     public void iniciarPreparacion() {
         if (estado != EstadoPedido.EN_COLA) {
             throw new IllegalStateException("Solo los pedidos en cola pueden iniciar preparación");
@@ -201,6 +214,14 @@ public class Pedido {
 
     public boolean cumpleAbonoMinimo() {
         return montoAbonado.compareTo(getAbonoMinimoRequerido()) >= 0;
+    }
+
+    public int porcentajePagado() {
+        if (total.signum() <= 0) {
+            return 0;
+        }
+        BigDecimal porcentaje = montoAbonado.multiply(BigDecimal.valueOf(100)).divide(total, 0, RoundingMode.HALF_UP);
+        return Math.min(100, porcentaje.intValue());
     }
 
     public boolean puedeEntregarse() {

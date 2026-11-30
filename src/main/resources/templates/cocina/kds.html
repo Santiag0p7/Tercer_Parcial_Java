@@ -6,20 +6,30 @@
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main class="container py-4">
     <p class="etiqueta">Cocina</p>
-    <h1 class="h3 mb-3">Tablero de producción</h1>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0">Tablero de producción</h1>
+        <div class="d-flex flex-wrap gap-2 small" aria-label="Leyenda de urgencia">
+            <span class="badge kds-badge-urgente">Menos de 24 h</span>
+            <span class="badge kds-badge-proxima">Menos de 48 h</span>
+            <span class="badge kds-badge-normal">Con tiempo</span>
+        </div>
+    </div>
 
-    <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
-    <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
 
-    <div class="row g-4">
+    <div class="row g-4" th:if="${not #lists.isEmpty(pedidos)}">
         <div class="col-12 col-md-6 col-xl-4" th:each="p : ${pedidos}">
-            <div class="card h-100">
+            <article class="card h-100 kds-tarjeta"
+                     th:classappend="${p.fechaEntrega.isBefore(#temporals.createNow().plusHours(24)) ? 'kds-urgente' : (p.fechaEntrega.isBefore(#temporals.createNow().plusHours(48)) ? 'kds-proxima' : 'kds-normal')}">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                         <h2 class="h5 mb-0" th:text="${p.codigoPedido}">CT-2026-0001</h2>
                         <span class="badge bg-info text-dark" th:text="${p.estado}">EN_COLA</span>
                     </div>
-                    <p class="fw-semibold mb-3" th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entrega</p>
+                    <p class="fw-semibold mb-3">
+                        <i class="bi bi-clock"></i>
+                        <span th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entrega</span>
+                    </p>
 
                     <div class="small mb-3" th:if="${p.esPersonalizado}">
                         <div><strong>Sabor:</strong> <span th:text="${p.saborBizcocho}">Vainilla</span></div>
@@ -30,32 +40,55 @@
                         <div th:if="${p.notasAdicionales}"><strong>Notas:</strong> <span th:text="${p.notasAdicionales}">Sin nueces</span></div>
                     </div>
 
-                    <ul class="list-unstyled small mb-3">
-                        <li th:each="d : ${p.detalles}">
-                            <span th:text="${d.cantidad} + ' × ' + ${d.producto.nombre}">2 × Torta</span>
-                        </li>
-                        <li class="text-muted" th:if="${#lists.isEmpty(p.detalles)}">Pedido personalizado sin productos de catálogo</li>
-                    </ul>
+                    <div class="mb-3">
+                        <p class="small fw-semibold mb-1">Productos</p>
+                        <ul class="list-unstyled small mb-0">
+                            <li th:each="d : ${p.detalles}">
+                                <span th:text="${d.cantidad} + ' × ' + ${d.producto.nombre}">2 × Torta</span>
+                            </li>
+                            <li class="text-muted" th:if="${#lists.isEmpty(p.detalles)}">Pedido personalizado sin productos de catálogo</li>
+                        </ul>
+                    </div>
+
+                    <div class="mb-3">
+                        <p class="small fw-semibold mb-1">Insumos requeridos</p>
+                        <ul class="list-unstyled small mb-0">
+                            <li th:each="linea : ${p.resumenInsumos()}" th:text="${linea}">Harina: 1 kg</li>
+                            <li class="text-muted" th:if="${#lists.isEmpty(p.resumenInsumos())}">Sin insumos de receta</li>
+                        </ul>
+                    </div>
 
                     <div class="mt-auto">
-                        <form th:if="${p.estado.name() == 'EN_COLA'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Iniciar preparación (descuenta inventario)</button>
+                        <form th:if="${p.estado.name() == 'EN_COLA'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post"
+                              data-confirmar="¿Iniciar preparación? Esto descuenta los insumos del inventario.">
+                            <button type="submit" class="btn btn-lg btn-outline-primary w-100 py-3">
+                                <i class="bi bi-play-circle"></i> Iniciar preparación
+                            </button>
                         </form>
                         <form th:if="${p.estado.name() == 'EN_PREPARACION'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Pasar a horneado</button>
+                            <button type="submit" class="btn btn-lg btn-outline-primary w-100 py-3">
+                                <i class="bi bi-fire"></i> Pasar a horno
+                            </button>
                         </form>
                         <form th:if="${p.estado.name() == 'HORNEANDO'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post">
-                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Marcar listo para entrega</button>
+                            <button type="submit" class="btn btn-lg btn-outline-primary w-100 py-3">
+                                <i class="bi bi-check2-circle"></i> Marcar listo
+                            </button>
                         </form>
-                        <p class="small text-muted mb-0" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA'}">Esperando entrega en caja</p>
+                        <p class="small text-muted text-center mb-0" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA'}">
+                            <i class="bi bi-bag-check"></i> Esperando entrega en caja
+                        </p>
                     </div>
                 </div>
-            </div>
+            </article>
         </div>
     </div>
 
-    <div class="alert alert-light border mt-4" th:if="${#lists.isEmpty(pedidos)}">
-        No hay pedidos en producción en este momento.
+    <div class="text-center py-5" th:if="${#lists.isEmpty(pedidos)}">
+        <i class="bi bi-fire display-4 text-muted d-block mb-3"></i>
+        <p class="mb-1">No hay pedidos en producción en este momento.</p>
+        <p class="form-text mb-3">Cuando caja valide un abono, el pedido aparecerá aquí.</p>
+        <a class="btn btn-outline-primary" th:href="@{/admin/ingredientes}">Revisar inventario</a>
     </div>
 </main>
 <div th:replace="~{fragments/layout :: pie}"></div>

@@ -1,100 +1,146 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Validación de abonos')}"></head>
+<head th:replace="~{fragments/layout :: head('Caja')}"></head>
 <body class="bg-light">
 <div th:replace="~{fragments/layout :: anuncio}"></div>
 <div th:replace="~{fragments/layout :: navbar}"></div>
 <main class="container py-4">
     <p class="etiqueta">Caja</p>
-    <h1 class="h3 mb-3">Validación de abonos</h1>
+    <h1 class="h3 mb-3">Abonos y entregas</h1>
 
-    <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
-    <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
+    <div th:replace="~{fragments/layout :: alertas}"></div>
 
-    <div class="card mb-3" th:each="p : ${pedidos}">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-                <div>
-                    <h2 class="h5 mb-1" th:text="${p.codigoPedido}">CT-2026-0001</h2>
-                    <span class="badge bg-info text-dark me-1" th:if="${p.esPersonalizado}">Personalizado</span>
-                    <span class="badge bg-secondary" th:unless="${p.esPersonalizado}">Catálogo</span>
-                </div>
-                <div class="text-end small">
-                    <div th:text="${p.cliente.nombre}">Cliente</div>
-                    <div class="text-muted" th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entrega</div>
+    <div class="d-flex flex-wrap gap-2 mb-4" role="group" aria-label="Filtrar por estado">
+        <button type="button" class="btn btn-sm btn-outline-primary active" data-filtro="TODOS">Todos</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-filtro="PENDIENTE_ABONO">Pendiente abono</button>
+        <button type="button" class="btn btn-sm btn-outline-primary" data-filtro="LISTO_PARA_ENTREGA">Listos</button>
+    </div>
+
+    <div class="row g-4" id="listaPedidos" th:if="${not #lists.isEmpty(pedidos)}">
+        <div class="col-12 col-xl-6" th:each="p : ${pedidos}" th:attr="data-estado=${p.estado}">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h2 class="h5 mb-1" th:text="${p.codigoPedido}">CT-2026-0001</h2>
+                            <span class="badge bg-info text-dark me-1" th:if="${p.esPersonalizado}">Personalizado</span>
+                            <span class="badge bg-secondary" th:unless="${p.esPersonalizado}">Catálogo</span>
+                            <span class="badge bg-success ms-1" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA'}">Listo</span>
+                            <span class="badge bg-danger ms-1" th:if="${p.estado.name() == 'PENDIENTE_ABONO'}">Pendiente abono</span>
+                        </div>
+                        <div class="text-end small">
+                            <div class="fw-semibold" th:text="${p.cliente.nombre}">Cliente</div>
+                            <div class="text-muted" th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entrega</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>Pagado</span>
+                            <span th:text="${p.porcentajePagado()} + ' %'">0 %</span>
+                        </div>
+                        <div class="progress" role="progressbar" aria-label="Porcentaje pagado"
+                             th:attr="aria-valuenow=${p.porcentajePagado()}">
+                            <div class="progress-bar" th:classappend="${p.porcentajePagado() < 50} ? 'pendiente'"
+                                 th:style="'width: ' + ${p.porcentajePagado()} + '%'"></div>
+                        </div>
+                    </div>
+
+                    <ul class="list-unstyled small mb-3">
+                        <li>Total: <strong th:text="${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">0</strong></li>
+                        <li>Abonado: <span th:text="${#numbers.formatDecimal(p.montoAbonado, 1, 'POINT', 0, 'COMMA')}">0</span></li>
+                        <li>Abono mínimo (50 %): <span th:text="${#numbers.formatDecimal(p.abonoMinimoRequerido, 1, 'POINT', 0, 'COMMA')}">0</span></li>
+                        <li>Saldo pendiente: <span th:text="${#numbers.formatDecimal(p.saldoPendiente, 1, 'POINT', 0, 'COMMA')}">0</span></li>
+                        <li th:if="${p.referenciaPago}">Referencia: <span th:text="${p.referenciaPago}">NEQUI</span></li>
+                    </ul>
+
+                    <div class="mt-auto">
+                        <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.esPersonalizado and p.total.signum() == 0}"
+                              th:action="@{/caja/pedidos/{id}/total(id=${p.id})}" method="post">
+                            <div class="col-8">
+                                <label class="form-label small" th:for="'total-' + ${p.id}">Total del pedido (COP)</label>
+                                <input type="number" min="1" step="1" class="form-control form-control-sm"
+                                       th:id="'total-' + ${p.id}" name="total" required>
+                            </div>
+                            <div class="col-4">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Fijar total</button>
+                            </div>
+                        </form>
+
+                        <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.total.signum() > 0}"
+                              th:action="@{/caja/pedidos/{id}/abono(id=${p.id})}" method="post">
+                            <div class="col-5">
+                                <label class="form-label small" th:for="'monto-' + ${p.id}">Monto abonado</label>
+                                <input type="number" min="1" step="1" class="form-control form-control-sm"
+                                       th:id="'monto-' + ${p.id}" name="monto" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small" th:for="'ref-' + ${p.id}">Referencia de pago</label>
+                                <input type="text" class="form-control form-control-sm"
+                                       th:id="'ref-' + ${p.id}" name="referenciaPago" maxlength="100" required>
+                            </div>
+                            <div class="col-3">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Registrar abono</button>
+                            </div>
+                        </form>
+
+                        <form th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.total.signum() > 0}"
+                              th:action="@{/caja/pedidos/{id}/validar-abono(id=${p.id})}" method="post"
+                              th:attr="data-confirmar='¿Validar el abono del pedido ' + ${p.codigoPedido} + ' y enviarlo a cocina?'">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Validar abono y enviar a cocina</button>
+                        </form>
+
+                        <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA' and p.saldoPendiente.signum() > 0}"
+                              th:action="@{/caja/pedidos/{id}/liquidar(id=${p.id})}" method="post">
+                            <div class="col-5">
+                                <label class="form-label small" th:for="'liq-monto-' + ${p.id}">Monto del saldo</label>
+                                <input type="number" min="1" step="1" class="form-control form-control-sm"
+                                       th:id="'liq-monto-' + ${p.id}" name="monto" required>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label small" th:for="'liq-ref-' + ${p.id}">Referencia de pago</label>
+                                <input type="text" class="form-control form-control-sm"
+                                       th:id="'liq-ref-' + ${p.id}" name="referenciaPago" maxlength="100" required>
+                            </div>
+                            <div class="col-3">
+                                <button type="submit" class="btn btn-sm btn-outline-primary w-100">Liquidar saldo</button>
+                            </div>
+                        </form>
+
+                        <form th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA' and p.saldoPendiente.signum() == 0}"
+                              th:action="@{/caja/pedidos/{id}/entregar(id=${p.id})}" method="post"
+                              th:attr="data-confirmar='¿Marcar como entregado el pedido ' + ${p.codigoPedido} + '?'">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Marcar entregado en tienda</button>
+                        </form>
+                    </div>
                 </div>
             </div>
-
-            <ul class="list-unstyled small mb-3">
-                <li>Total: <strong th:text="${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">0</strong></li>
-                <li>Abonado: <span th:text="${#numbers.formatDecimal(p.montoAbonado, 1, 'POINT', 0, 'COMMA')}">0</span></li>
-                <li>Abono mínimo (50 %): <span th:text="${#numbers.formatDecimal(p.abonoMinimoRequerido, 1, 'POINT', 0, 'COMMA')}">0</span></li>
-                <li>Saldo pendiente: <span th:text="${#numbers.formatDecimal(p.saldoPendiente, 1, 'POINT', 0, 'COMMA')}">0</span></li>
-                <li th:if="${p.referenciaPago}">Referencia: <span th:text="${p.referenciaPago}">NEQUI</span></li>
-            </ul>
-
-            <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.esPersonalizado and p.total.signum() == 0}"
-                  th:action="@{/caja/pedidos/{id}/total(id=${p.id})}" method="post">
-                <div class="col-8">
-                    <label class="form-label small" th:for="'total-' + ${p.id}">Total del pedido (COP)</label>
-                    <input type="number" min="1" step="1" class="form-control form-control-sm"
-                           th:id="'total-' + ${p.id}" name="total" required>
-                </div>
-                <div class="col-4">
-                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Fijar total</button>
-                </div>
-            </form>
-
-            <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.total.signum() > 0}"
-                  th:action="@{/caja/pedidos/{id}/abono(id=${p.id})}" method="post">
-                <div class="col-5">
-                    <label class="form-label small" th:for="'monto-' + ${p.id}">Monto abonado</label>
-                    <input type="number" min="1" step="1" class="form-control form-control-sm"
-                           th:id="'monto-' + ${p.id}" name="monto" required>
-                </div>
-                <div class="col-4">
-                    <label class="form-label small" th:for="'ref-' + ${p.id}">Referencia de pago</label>
-                    <input type="text" class="form-control form-control-sm"
-                           th:id="'ref-' + ${p.id}" name="referenciaPago" maxlength="100" required>
-                </div>
-                <div class="col-3">
-                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Registrar abono</button>
-                </div>
-            </form>
-
-            <form th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.total.signum() > 0}"
-                  th:action="@{/caja/pedidos/{id}/validar-abono(id=${p.id})}" method="post">
-                <button type="submit" class="btn btn-sm btn-outline-primary">Validar abono y enviar a cocina</button>
-            </form>
-
-            <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA' and p.saldoPendiente.signum() > 0}"
-                  th:action="@{/caja/pedidos/{id}/liquidar(id=${p.id})}" method="post">
-                <div class="col-5">
-                    <label class="form-label small" th:for="'liq-monto-' + ${p.id}">Monto del saldo</label>
-                    <input type="number" min="1" step="1" class="form-control form-control-sm"
-                           th:id="'liq-monto-' + ${p.id}" name="monto" required>
-                </div>
-                <div class="col-4">
-                    <label class="form-label small" th:for="'liq-ref-' + ${p.id}">Referencia de pago</label>
-                    <input type="text" class="form-control form-control-sm"
-                           th:id="'liq-ref-' + ${p.id}" name="referenciaPago" maxlength="100" required>
-                </div>
-                <div class="col-3">
-                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Liquidar saldo</button>
-                </div>
-            </form>
-
-            <form th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA' and p.saldoPendiente.signum() == 0}"
-                  th:action="@{/caja/pedidos/{id}/entregar(id=${p.id})}" method="post">
-                <button type="submit" class="btn btn-sm btn-outline-primary">Marcar entregado en tienda</button>
-            </form>
         </div>
     </div>
 
-    <div class="alert alert-light border" th:if="${#lists.isEmpty(pedidos)}">
-        No hay pedidos pendientes de abono.
+    <div class="text-center py-5" th:if="${#lists.isEmpty(pedidos)}">
+        <i class="bi bi-cash-coin display-4 text-muted d-block mb-3"></i>
+        <p class="mb-1">No hay pedidos pendientes de abono ni listos para entregar.</p>
+        <p class="form-text mb-3">Cuando un cliente ordene, el pedido aparecerá aquí para registrar su abono.</p>
+        <a class="btn btn-outline-primary" th:href="@{/pedidos/nuevo}">Registrar un pedido</a>
     </div>
 </main>
 <div th:replace="~{fragments/layout :: pie}"></div>
+
+<script>
+    (function () {
+        var botones = document.querySelectorAll('[data-filtro]');
+        var tarjetas = document.querySelectorAll('#listaPedidos [data-estado]');
+        botones.forEach(function (boton) {
+            boton.addEventListener('click', function () {
+                var filtro = boton.dataset.filtro;
+                botones.forEach(function (otro) { otro.classList.toggle('active', otro === boton); });
+                tarjetas.forEach(function (tarjeta) {
+                    tarjeta.hidden = filtro !== 'TODOS' && tarjeta.dataset.estado !== filtro;
+                });
+            });
+        });
+    })();
+</script>
 </body>
 </html>
