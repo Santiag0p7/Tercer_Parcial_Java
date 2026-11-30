@@ -47,6 +47,12 @@ public class PedidoController {
         return VISTA_NUEVO;
     }
 
+    @GetMapping("/mis-pedidos")
+    public String misPedidos(Principal principal, Model model) {
+        model.addAttribute("pedidos", pedidoRepository.findByClienteOrderByFechaEntregaAsc(usuarioActual(principal)));
+        return "pedidos/mis-pedidos";
+    }
+
     @PostMapping("/pedidos/nuevo")
     @Transactional
     public String crearPedido(Principal principal,

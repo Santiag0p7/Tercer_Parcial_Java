@@ -29,6 +29,18 @@
                 <li class="nav-item">
                     <a class="nav-link" th:href="@{/catalogo}"><i class="bi bi-book"></i> Catálogo de productos</a>
                 </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('CLIENTE', 'CAJERO', 'ADMIN')">
+                    <a class="nav-link" th:href="@{/pedidos/nuevo}"><i class="bi bi-cart-plus"></i> Nuevo pedido</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('CLIENTE')">
+                    <a class="nav-link" th:href="@{/mis-pedidos}"><i class="bi bi-receipt"></i> Mis pedidos</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('CAJERO', 'ADMIN')">
+                    <a class="nav-link" th:href="@{/caja/validacion-abonos}"><i class="bi bi-cash-coin"></i> Caja</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('PASTELERO', 'ADMIN')">
+                    <a class="nav-link" th:href="@{/cocina/kds}"><i class="bi bi-fire"></i> Cocina</a>
+                </li>
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/admin/usuarios}"><i class="bi bi-people"></i> Usuarios</a>
                 </li>

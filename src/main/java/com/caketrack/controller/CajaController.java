@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Controller
 public class CajaController {
@@ -30,8 +31,46 @@ public class CajaController {
 
     @GetMapping("/caja/validacion-abonos")
     public String listado(Model model) {
-        model.addAttribute("pedidos", pedidoRepository.findByEstadoOrderByFechaCreacionAsc(EstadoPedido.PENDIENTE_ABONO));
+        model.addAttribute("pedidos", pedidoRepository.findByEstadoInOrderByFechaEntregaAsc(
+                List.of(EstadoPedido.PENDIENTE_ABONO, EstadoPedido.LISTO_PARA_ENTREGA)));
         return VISTA_VALIDACION;
+    }
+
+    @PostMapping("/caja/pedidos/{id}/liquidar")
+    @Transactional
+    public String liquidarSaldo(@PathVariable Long id,
+                                @RequestParam(name = "monto", required = false) BigDecimal monto,
+                                @RequestParam(name = "referenciaPago", required = false) String referenciaPago,
+                                RedirectAttributes redirect) {
+        Pedido pedido = buscarPedido(id);
+        if (pedido.getEstado() != EstadoPedido.LISTO_PARA_ENTREGA) {
+            redirect.addFlashAttribute("error", "El saldo se liquida cuando el pedido está listo para entrega");
+            return REDIRECT_VALIDACION;
+        }
+        if (referenciaPago == null || referenciaPago.isBlank()) {
+            redirect.addFlashAttribute("error", "La referencia de pago es obligatoria");
+            return REDIRECT_VALIDACION;
+        }
+        try {
+            pedido.registrarPago(monto, referenciaPago.trim());
+            redirect.addFlashAttribute("mensaje", "Pago registrado para el pedido " + pedido.getCodigoPedido());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return REDIRECT_VALIDACION;
+    }
+
+    @PostMapping("/caja/pedidos/{id}/entregar")
+    @Transactional
+    public String entregar(@PathVariable Long id, RedirectAttributes redirect) {
+        Pedido pedido = buscarPedido(id);
+        try {
+            pedido.marcarEntregado();
+            redirect.addFlashAttribute("mensaje", "Pedido entregado exitosamente");
+        } catch (IllegalStateException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return REDIRECT_VALIDACION;
     }
 
     @PostMapping("/caja/pedidos/{id}/total")

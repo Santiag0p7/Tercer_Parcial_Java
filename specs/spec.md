@@ -447,7 +447,7 @@ Los IDs `REQ-CAKE-011` y `REQ-CAKE-012` pertenecen al Sprint 1, por lo que el Sp
 
 | ID | Requisito | Tipo EARS | Regla |
 |----|-----------|-----------|-------|
-| **REQ-CAKE-017** | El sistema debe mostrar al PASTELERO un tablero KDS con los pedidos en `EN_COLA` y `EN_PREPARACION`, ordenados por fecha de entrega ascendente (los más urgentes primero). | Ubiquitous | — |
+| **REQ-CAKE-017** | El sistema debe mostrar al PASTELERO un tablero KDS con los pedidos en `EN_COLA`, `EN_PREPARACION`, `HORNEANDO` y `LISTO_PARA_ENTREGA`, ordenados por fecha de entrega ascendente (los más urgentes primero). | Ubiquitous | — |
 | **REQ-CAKE-018** | Cuando el PASTELERO cambia un pedido de `EN_COLA` a `EN_PREPARACION`, el sistema debe descontar de cada ingrediente de la receta la cantidad requerida multiplicada por la cantidad pedida. | Event-driven | BR-08 |
 | **REQ-CAKE-019** | Si el stock de algún ingrediente es insuficiente para un pedido, el sistema debe impedir el cambio a `EN_PREPARACION`, no descontar inventario y mostrar la lista de ingredientes faltantes con la cantidad que falta. | State-driven | BR-09 |
 

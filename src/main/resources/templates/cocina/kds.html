@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cocina')}"></head>
+<body class="bg-light">
+<div th:replace="~{fragments/layout :: anuncio}"></div>
+<div th:replace="~{fragments/layout :: navbar}"></div>
+<main class="container py-4">
+    <p class="etiqueta">Cocina</p>
+    <h1 class="h3 mb-3">Tablero de producción</h1>
+
+    <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}">Mensaje</div>
+    <div class="alert alert-danger" th:if="${error}" th:text="${error}">Error</div>
+
+    <div class="row g-4">
+        <div class="col-12 col-md-6 col-xl-4" th:each="p : ${pedidos}">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h2 class="h5 mb-0" th:text="${p.codigoPedido}">CT-2026-0001</h2>
+                        <span class="badge bg-info text-dark" th:text="${p.estado}">EN_COLA</span>
+                    </div>
+                    <p class="fw-semibold mb-3" th:text="${#temporals.format(p.fechaEntrega, 'dd/MM/yyyy HH:mm')}">Entrega</p>
+
+                    <div class="small mb-3" th:if="${p.esPersonalizado}">
+                        <div><strong>Sabor:</strong> <span th:text="${p.saborBizcocho}">Vainilla</span></div>
+                        <div><strong>Relleno:</strong> <span th:text="${p.relleno}">Crema</span></div>
+                        <div th:if="${p.cobertura}"><strong>Cobertura:</strong> <span th:text="${p.cobertura}">Ganache</span></div>
+                        <div><strong>Porciones:</strong> <span th:text="${p.porciones}">12</span></div>
+                        <div th:if="${p.dedicatoria}"><strong>Dedicatoria:</strong> <span th:text="${p.dedicatoria}">Feliz cumpleaños</span></div>
+                        <div th:if="${p.notasAdicionales}"><strong>Notas:</strong> <span th:text="${p.notasAdicionales}">Sin nueces</span></div>
+                    </div>
+
+                    <ul class="list-unstyled small mb-3">
+                        <li th:each="d : ${p.detalles}">
+                            <span th:text="${d.cantidad} + ' × ' + ${d.producto.nombre}">2 × Torta</span>
+                        </li>
+                        <li class="text-muted" th:if="${#lists.isEmpty(p.detalles)}">Pedido personalizado sin productos de catálogo</li>
+                    </ul>
+
+                    <div class="mt-auto">
+                        <form th:if="${p.estado.name() == 'EN_COLA'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Iniciar preparación (descuenta inventario)</button>
+                        </form>
+                        <form th:if="${p.estado.name() == 'EN_PREPARACION'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Pasar a horneado</button>
+                        </form>
+                        <form th:if="${p.estado.name() == 'HORNEANDO'}" th:action="@{/cocina/kds/{id}/avanzar-estado(id=${p.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Marcar listo para entrega</button>
+                        </form>
+                        <p class="small text-muted mb-0" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA'}">Esperando entrega en caja</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-light border mt-4" th:if="${#lists.isEmpty(pedidos)}">
+        No hay pedidos en producción en este momento.
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: pie}"></div>
+</body>
+</html>

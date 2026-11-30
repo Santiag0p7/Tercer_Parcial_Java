@@ -33,7 +33,7 @@
                 <li th:if="${p.referenciaPago}">Referencia: <span th:text="${p.referenciaPago}">NEQUI</span></li>
             </ul>
 
-            <form class="row g-2 align-items-end mb-2" th:if="${p.esPersonalizado and p.total.signum() == 0}"
+            <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.esPersonalizado and p.total.signum() == 0}"
                   th:action="@{/caja/pedidos/{id}/total(id=${p.id})}" method="post">
                 <div class="col-8">
                     <label class="form-label small" th:for="'total-' + ${p.id}">Total del pedido (COP)</label>
@@ -45,7 +45,7 @@
                 </div>
             </form>
 
-            <form class="row g-2 align-items-end mb-2" th:if="${p.total.signum() > 0}"
+            <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.total.signum() > 0}"
                   th:action="@{/caja/pedidos/{id}/abono(id=${p.id})}" method="post">
                 <div class="col-5">
                     <label class="form-label small" th:for="'monto-' + ${p.id}">Monto abonado</label>
@@ -62,8 +62,31 @@
                 </div>
             </form>
 
-            <form th:if="${p.total.signum() > 0}" th:action="@{/caja/pedidos/{id}/validar-abono(id=${p.id})}" method="post">
+            <form th:if="${p.estado.name() == 'PENDIENTE_ABONO' and p.total.signum() > 0}"
+                  th:action="@{/caja/pedidos/{id}/validar-abono(id=${p.id})}" method="post">
                 <button type="submit" class="btn btn-sm btn-outline-primary">Validar abono y enviar a cocina</button>
+            </form>
+
+            <form class="row g-2 align-items-end mb-2" th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA' and p.saldoPendiente.signum() > 0}"
+                  th:action="@{/caja/pedidos/{id}/liquidar(id=${p.id})}" method="post">
+                <div class="col-5">
+                    <label class="form-label small" th:for="'liq-monto-' + ${p.id}">Monto del saldo</label>
+                    <input type="number" min="1" step="1" class="form-control form-control-sm"
+                           th:id="'liq-monto-' + ${p.id}" name="monto" required>
+                </div>
+                <div class="col-4">
+                    <label class="form-label small" th:for="'liq-ref-' + ${p.id}">Referencia de pago</label>
+                    <input type="text" class="form-control form-control-sm"
+                           th:id="'liq-ref-' + ${p.id}" name="referenciaPago" maxlength="100" required>
+                </div>
+                <div class="col-3">
+                    <button type="submit" class="btn btn-sm btn-outline-primary w-100">Liquidar saldo</button>
+                </div>
+            </form>
+
+            <form th:if="${p.estado.name() == 'LISTO_PARA_ENTREGA' and p.saldoPendiente.signum() == 0}"
+                  th:action="@{/caja/pedidos/{id}/entregar(id=${p.id})}" method="post">
+                <button type="submit" class="btn btn-sm btn-outline-primary">Marcar entregado en tienda</button>
             </form>
         </div>
     </div>

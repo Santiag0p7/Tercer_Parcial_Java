@@ -23,6 +23,8 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 @Entity
 @Table(name = "pedidos")
@@ -148,6 +150,45 @@ public class Pedido {
         }
         this.abonoValidado = true;
         this.estado = EstadoPedido.EN_COLA;
+    }
+
+    public Map<Long, BigDecimal> cantidadesRequeridasPorIngrediente() {
+        Map<Long, BigDecimal> requeridas = new TreeMap<>();
+        for (DetallePedido detalle : detalles) {
+            for (RecetaItem item : detalle.getProducto().getReceta()) {
+                BigDecimal necesaria = item.getCantidad().multiply(BigDecimal.valueOf(detalle.getCantidad()));
+                requeridas.merge(item.getIngrediente().getId(), necesaria, BigDecimal::add);
+            }
+        }
+        return requeridas;
+    }
+
+    public void iniciarPreparacion() {
+        if (estado != EstadoPedido.EN_COLA) {
+            throw new IllegalStateException("Solo los pedidos en cola pueden iniciar preparación");
+        }
+        this.estado = EstadoPedido.EN_PREPARACION;
+    }
+
+    public void avanzarProduccion() {
+        if (estado == EstadoPedido.EN_PREPARACION) {
+            this.estado = EstadoPedido.HORNEANDO;
+        } else if (estado == EstadoPedido.HORNEANDO) {
+            this.estado = EstadoPedido.LISTO_PARA_ENTREGA;
+        } else {
+            throw new IllegalStateException("El pedido no puede avanzar desde " + estado);
+        }
+    }
+
+    public void marcarEntregado() {
+        if (estado != EstadoPedido.LISTO_PARA_ENTREGA) {
+            throw new IllegalStateException("Solo los pedidos listos pueden entregarse");
+        }
+        if (!puedeEntregarse()) {
+            throw new IllegalStateException("El pedido tiene saldo pendiente de "
+                    + getSaldoPendiente().stripTrailingZeros().toPlainString());
+        }
+        this.estado = EstadoPedido.ENTREGADO;
     }
 
     public BigDecimal getSaldoPendiente() {

@@ -171,13 +171,13 @@ T011 → T012 [prueba] → T013 → T014 [prueba] → T015 → T017 [prueba] →
 
 ### Cocina KDS e Inventario
 
-- [ ] **T014** `[HU-11, HU-12]` **[PRUEBA]** Escribir `CocinaKdsInventarioTest.java` con `@SpringBootTest` y `@AutoConfigureMockMvc` que verifique: el tablero KDS lista los pedidos en `EN_COLA` ordenados por `fechaEntrega` ascendente (`AC-011.1`); el cambio a `EN_PREPARACION` descuenta exactamente la receta multiplicada por la cantidad pedida (`AC-012.1`, BR-08); el cambio con stock insuficiente se bloquea, no descuenta nada y muestra el ingrediente faltante con la cantidad que falta (`AC-012.2`, BR-09).
+- [x] **T014** `[HU-11, HU-12]` **[PRUEBA]** Escribir `CocinaKdsInventarioTest.java` con `@SpringBootTest` y `@AutoConfigureMockMvc` que verifique: el tablero KDS lista los pedidos en `EN_COLA` ordenados por `fechaEntrega` ascendente (`AC-011.1`); el cambio a `EN_PREPARACION` descuenta exactamente la receta multiplicada por la cantidad pedida (`AC-012.1`, BR-08); el cambio con stock insuficiente se bloquea, no descuenta nada y muestra el ingrediente faltante con la cantidad que falta (`AC-012.2`, BR-09).
   - **Archivo**: `src/test/java/com/caketrack/CocinaKdsInventarioTest.java`
   - **Dependencias**: T013
   - **Criterios de aceptación**: `AC-011.1`, `AC-012.1`, `AC-012.2` (pruebas en estado **RED**).
   - **Criterio de terminado**: `./mvnw test-compile` compila; pruebas en estado **RED**.
 
-- [ ] **T015** `[HU-11, HU-12]` Implementar `CocinaKdsController.java` (`/cocina/kds` y `/cocina/pedidos/{id}/estado`) en `com.caketrack.controller`. El cambio a `EN_PREPARACION` debe ejecutarse en un método `@Transactional` del controlador, con bloqueo pesimista sobre los ingredientes (`IngredienteRepository.findByIdForUpdate`). Agregar a `Ingrediente` los métodos `tieneStockPara()` y `descontar()`. Crear la vista `templates/cocina/kds.html` como tablero de tarjetas KDS con cambio de estado y alertas de stock.
+- [x] **T015** `[HU-11, HU-12]` Implementar `CocinaKdsController.java` (`/cocina/kds` y `/cocina/pedidos/{id}/estado`) en `com.caketrack.controller`. El cambio a `EN_PREPARACION` debe ejecutarse en un método `@Transactional` del controlador, con bloqueo pesimista sobre los ingredientes (`IngredienteRepository.findByIdForUpdate`). Agregar a `Ingrediente` los métodos `tieneStockPara()` y `descontar()`. Crear la vista `templates/cocina/kds.html` como tablero de tarjetas KDS con cambio de estado y alertas de stock.
   - **Archivos**: `src/main/java/com/caketrack/controller/CocinaKdsController.java`, `src/main/java/com/caketrack/model/Ingrediente.java` (modificación aditiva), `src/main/java/com/caketrack/repository/IngredienteRepository.java` (método nuevo), `src/main/resources/templates/cocina/kds.html`
   - **Dependencias**: T014
   - **Criterios de aceptación**: `AC-011.1`, `AC-012.1`, `AC-012.2` (pruebas pasan a **GREEN**). Requisitos `REQ-CAKE-017`, `REQ-CAKE-018`, `REQ-CAKE-019` cubiertos.
@@ -185,19 +185,19 @@ T011 → T012 [prueba] → T013 → T014 [prueba] → T015 → T017 [prueba] →
 
 ### Seguimiento y Liquidación
 
-- [ ] **T017** `[HU-13, HU-14]` **[PRUEBA]** Escribir `SeguimientoPedidoTest.java` con `@SpringBootTest` y `@AutoConfigureMockMvc` que verifique: un CLIENTE solo ve sus propios pedidos con estado, fecha de entrega y saldo pendiente (`AC-013.1`, REQ-CAKE-020); la liquidación del saldo restante actualiza `montoAbonado` a `total` (`AC-014.1`, REQ-CAKE-021); el intento de marcar `ENTREGADO` con saldo pendiente se rechaza y el pedido permanece en `LISTO_PARA_ENTREGA` (`AC-014.2`, BR-10).
+- [x] **T017** `[HU-13, HU-14]` **[PRUEBA]** Escribir `SeguimientoPedidoTest.java` con `@SpringBootTest` y `@AutoConfigureMockMvc` que verifique: un CLIENTE solo ve sus propios pedidos con estado, fecha de entrega y saldo pendiente (`AC-013.1`, REQ-CAKE-020); la liquidación del saldo restante actualiza `montoAbonado` a `total` (`AC-014.1`, REQ-CAKE-021); el intento de marcar `ENTREGADO` con saldo pendiente se rechaza y el pedido permanece en `LISTO_PARA_ENTREGA` (`AC-014.2`, BR-10).
   - **Archivo**: `src/test/java/com/caketrack/SeguimientoPedidoTest.java`
   - **Dependencias**: T015
   - **Criterios de aceptación**: `AC-013.1`, `AC-014.1`, `AC-014.2` (pruebas en estado **RED**).
   - **Criterio de terminado**: `./mvnw test-compile` compila; pruebas en estado **RED**.
 
-- [ ] **T018** `[HU-13, HU-14]` Implementar en `PedidoController` la vista `/mis-pedidos` (`templates/pedidos/mis-pedidos.html`) con filtro por cliente autenticado. Implementar en `CajaController` la liquidación (`/caja/pedidos/{id}/liquidar`) y la entrega (`/caja/pedidos/{id}/entregar`), usando `Pedido.puedeEntregarse()` (BR-10). Actualizar la vista `caja/validacion-abonos.html` con las acciones de liquidación.
+- [x] **T018** `[HU-13, HU-14]` Implementar en `PedidoController` la vista `/mis-pedidos` (`templates/pedidos/mis-pedidos.html`) con filtro por cliente autenticado. Implementar en `CajaController` la liquidación (`/caja/pedidos/{id}/liquidar`) y la entrega (`/caja/pedidos/{id}/entregar`), usando `Pedido.puedeEntregarse()` (BR-10). Actualizar la vista `caja/validacion-abonos.html` con las acciones de liquidación.
   - **Archivos**: `src/main/java/com/caketrack/controller/PedidoController.java` (modificación aditiva), `src/main/java/com/caketrack/controller/CajaController.java` (modificación aditiva), `src/main/java/com/caketrack/model/Pedido.java` (método `puedeEntregarse()`), `src/main/resources/templates/pedidos/mis-pedidos.html`, `src/main/resources/templates/caja/validacion-abonos.html`
   - **Dependencias**: T017
   - **Criterios de aceptación**: `AC-013.1`, `AC-014.1`, `AC-014.2` (pruebas pasan a **GREEN**). Requisitos `REQ-CAKE-020` y `REQ-CAKE-021` cubiertos.
   - **Criterio de terminado**: `./mvnw test` — todas las pruebas de `SeguimientoPedidoTest` pasan.
 
-- [ ] **T016** `[Integración]` Actualizar `templates/fragments/layout.html` con la navegación del Sprint 2 usando `sec:authorize`: "Mis pedidos" para CLIENTE; "Pedidos" para CLIENTE, CAJERO y ADMIN; "Caja" para CAJERO y ADMIN; "Cocina" para PASTELERO y ADMIN. Ejecutar la suite completa `./mvnw test` y verificar que `AuthSecurityTest`, `AdminUsuarioTest`, `InventarioRecetaTest`, `CatalogoTest`, `PedidoAbonoTest`, `CocinaKdsInventarioTest` y `SeguimientoPedidoTest` terminen en `BUILD SUCCESS`.
+- [x] **T016** `[Integración]` Actualizar `templates/fragments/layout.html` con la navegación del Sprint 2 usando `sec:authorize`: "Mis pedidos" para CLIENTE; "Pedidos" para CLIENTE, CAJERO y ADMIN; "Caja" para CAJERO y ADMIN; "Cocina" para PASTELERO y ADMIN. Ejecutar la suite completa `./mvnw test` y verificar que `AuthSecurityTest`, `AdminUsuarioTest`, `InventarioRecetaTest`, `CatalogoTest`, `PedidoAbonoTest`, `CocinaKdsInventarioTest` y `SeguimientoPedidoTest` terminen en `BUILD SUCCESS`.
   - **Archivos**: `src/main/resources/templates/fragments/layout.html`
   - **Dependencias**: T013, T015, T018
   - **Criterios de aceptación**: `AC-004.1` y `AC-004.2` extendidos (menú filtrado por rol con las opciones del Sprint 2). Requisito `REQ-CAKE-008` extendido. Sin regresiones en el Sprint 1.

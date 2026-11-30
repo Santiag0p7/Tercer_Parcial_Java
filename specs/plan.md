@@ -382,7 +382,7 @@ Las tablas se crean con `spring.jpa.hibernate.ddl-auto=update`, igual que en el 
 | Método | Ruta HTTP | Acción | Roles permitidos |
 |--------|-----------|--------|------------------|
 | GET | `/cocina/kds` | Tablero de pedidos `EN_COLA` y `EN_PREPARACION`, ordenados por `fechaEntrega` (REQ-CAKE-017) | PASTELERO, ADMIN |
-| POST | `/cocina/pedidos/{id}/estado` | Cambiar estado según la máquina de 7.2. Si pasa a `EN_PREPARACION`, valida y descuenta stock (BR-08, BR-09) | PASTELERO, ADMIN |
+| POST | `/cocina/kds/{id}/avanzar-estado` | Avanza al siguiente estado de producción según 7.2. Al pasar de `EN_COLA` a `EN_PREPARACION` valida y descuenta stock de toda la receta (BR-08, BR-09) | PASTELERO, ADMIN |
 
 ### 7.7 Matriz de permisos Sprint 2 (ampliación de la sección 3)
 

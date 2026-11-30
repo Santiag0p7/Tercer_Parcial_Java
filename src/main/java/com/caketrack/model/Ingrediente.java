@@ -18,6 +18,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 @Entity
@@ -76,5 +77,20 @@ public class Ingrediente {
 
     public boolean isBajoStockMinimo() {
         return cantidadActual.compareTo(stockMinimo) <= 0;
+    }
+
+    public boolean tieneStockPara(BigDecimal cantidadRequerida) {
+        return cantidadActual.compareTo(cantidadRequerida) >= 0;
+    }
+
+    public BigDecimal faltantePara(BigDecimal cantidadRequerida) {
+        return cantidadRequerida.subtract(cantidadActual).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public void descontar(BigDecimal cantidad) {
+        if (!tieneStockPara(cantidad)) {
+            throw new IllegalStateException("Stock insuficiente de " + nombre);
+        }
+        this.cantidadActual = cantidadActual.subtract(cantidad);
     }
 }
