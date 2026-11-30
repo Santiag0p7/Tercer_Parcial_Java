@@ -637,4 +637,222 @@ Then el sistema debe mostrar el mensaje "El pedido tiene saldo pendiente de 3750
 
 ---
 
-**Fin del documento — SPEC-CAKETRACK-001 v1.0 (Sprint 1) / SPEC-CAKETRACK-001-S2 v2.0 (Sprint 2)**
+## 11. Sprint 3 — v3.0: Domicilios, Repartidores y Cierre Operativo
+
+| Campo | Valor |
+|-------|-------|
+| **ID** | SPEC-CAKETRACK-001-S3 |
+| **Versión** | 3.0 |
+| **Estado** | Borrador - pendiente de aprobación (Puerta 1) |
+| **Alcance** | Sprint 3 (HU-15 a HU-18) |
+| **Relación** | Extiende las secciones 1 a 10. Lo documentado en los Sprints 1 y 2 no se modifica. |
+
+### 11.1 Contexto del Sprint 3
+
+Los pedidos ya se pueden preparar y entregar en tienda (Sprint 2), pero la pastelería no tiene forma de despachar a domicilio ni de cobrar el saldo pendiente cuando el cliente paga al recibir. Este sprint agrega el despacho a domicilio, el cobro contraentrega y las métricas consolidadas del negocio.
+
+### 11.2 Exclusiones y cambios respecto a sprints anteriores
+
+- La gestión de domicilios y repartidores, excluida en la sección 1.3 (Sprint 1), queda **incluida** en esta versión.
+- Se mantienen excluidos: pasarela de pago en línea, ruteo o GPS, asignación automática de repartidor, y notificaciones por correo o SMS al cliente.
+- **Flujo en tienda sin cambios**: los pedidos con `esDomicilio = false` siguen el flujo de Sprint 2 (`LISTO_PARA_ENTREGA` → `ENTREGADO` por el CAJERO, BR-10).
+- **Extensión de menú**: `REQ-CAKE-008` se amplía para que REPARTIDOR vea la opción "Domicilios". AC-004.1 no se modifica.
+- **Asignación manual**: el repartidor toma el pedido de la cola; no hay asignación automática.
+
+### 11.3 Actores Sprint 3
+
+| Rol | Responsabilidad en Sprint 3 |
+|-----|----------------------------|
+| **REPARTIDOR** | Consulta la cola de domicilios listos, toma pedidos, inicia la ruta, cobra el saldo contraentrega y confirma la entrega. Consulta su historial. |
+| **CAJERO** | Mantiene la entrega en tienda. No puede entregar pedidos a domicilio. |
+| **ADMIN** | Supervisa el panel de domicilios en modo lectura y consulta las métricas consolidadas. No toma pedidos ni confirma entregas. |
+| **CLIENTE** | Indica modalidad (domicilio o recoger en tienda), dirección y teléfono al crear el pedido. |
+
+### 11.4 Reglas de Negocio Sprint 3
+
+| ID | Regla |
+|----|-------|
+| **BR-11** | Solo los pedidos con `esDomicilio = true` y en estado `LISTO_PARA_ENTREGA` pueden ser tomados por un REPARTIDOR para pasar a `EN_CAMINO`. Un pedido solo puede tener un repartidor asignado. |
+| **BR-12** | Todo pedido a domicilio debe registrar obligatoriamente una `direccionEntrega` y un `telefonoContacto` válidos al momento de crearse. Se considera dirección válida la de al menos 10 caracteres, y teléfono válido el de 7 a 15 dígitos, con prefijo `+` opcional. |
+| **BR-13** | Al confirmar la entrega a domicilio (`ENTREGADO`), si existía saldo pendiente (`total - montoAbonado > 0`), el REPARTIDOR debe registrar el recaudo contraentrega por un monto igual al saldo, para dejarlo en `$0`, antes de cerrar el pedido. No se admiten recaudos parciales. |
+
+BR-13 es la forma en que se cumple BR-10 cuando el pedido es a domicilio: el saldo debe estar en cero antes de pasar a `ENTREGADO`.
+
+### 11.5 Requisitos Funcionales Sprint 3 (Sintaxis EARS)
+
+Los IDs `REQ-CAKE-019` a `REQ-CAKE-021` pertenecen al Sprint 2, por lo que el Sprint 3 empieza en `REQ-CAKE-022`.
+
+#### 11.5.1 Cola de despacho (HU-15)
+
+| ID | Requisito | Tipo EARS | Regla |
+|----|-----------|-----------|-------|
+| **REQ-CAKE-022** | El sistema debe mostrar al REPARTIDOR la cola de pedidos a domicilio en estado `LISTO_PARA_ENTREGA` y sin repartidor asignado, ordenados por fecha de entrega ascendente. | Ubiquitous | BR-11 |
+
+#### 11.5.2 Toma de pedido e inicio de ruta (HU-16)
+
+| ID | Requisito | Tipo EARS | Regla |
+|----|-----------|-----------|-------|
+| **REQ-CAKE-023** | Cuando el REPARTIDOR toma un pedido de la cola, el sistema debe asignarlo a ese repartidor, registrar la fecha de despacho y cambiar el estado a `EN_CAMINO`. | Event-driven | BR-11 |
+
+#### 11.5.3 Creación con datos de entrega (extiende HU-08)
+
+| ID | Requisito | Tipo EARS | Regla |
+|----|-----------|-----------|-------|
+| **REQ-CAKE-024** | Mientras la modalidad del pedido sea entrega a domicilio, el sistema debe exigir una dirección de entrega y un teléfono de contacto válidos antes de crear el pedido. | State-driven | BR-12 |
+
+#### 11.5.4 Confirmación de entrega y cobro contraentrega (HU-17)
+
+| ID | Requisito | Tipo EARS | Regla |
+|----|-----------|-----------|-------|
+| **REQ-CAKE-025** | Cuando el REPARTIDOR confirma la entrega de un pedido a domicilio, el sistema debe registrar la fecha real de entrega y cambiar el estado a `ENTREGADO`, solo si el saldo pendiente es cero o si se registró el recaudo contraentrega igual al saldo. | Event-driven | BR-13, BR-10 |
+
+#### 11.5.5 Historial y métricas (HU-18)
+
+| ID | Requisito | Tipo EARS | Regla |
+|----|-----------|-----------|-------|
+| **REQ-CAKE-026** | El sistema debe mostrar al ADMIN las métricas consolidadas del día (pedidos entregados, domicilios completados, recaudo contraentrega y tiempo promedio de despacho a entrega), y al REPARTIDOR el historial de sus propias entregas. | Ubiquitous | — |
+
+### 11.6 Historias de Usuario y Criterios de Aceptación Sprint 3
+
+Formato Given/When/Then. Los criterios de error se identifican con sufijo de error.
+
+#### Extensión de HU-08: validación de datos de domicilio
+
+**AC-008.6** — Caso de error: dirección vacía en pedido a domicilio
+```gherkin
+Given un usuario autenticado con rol "CLIENTE"
+When el usuario envía un pedido con modalidad "Entrega a domicilio", dirección "Calle 1" y teléfono "3001234567"
+Then el sistema debe mostrar el mensaje "La dirección de entrega debe tener al menos 10 caracteres" y no debe crear el pedido
+```
+
+**AC-008.7** — Caso de error: teléfono no válido en pedido a domicilio
+```gherkin
+Given un usuario autenticado con rol "CLIENTE"
+When el usuario envía un pedido con modalidad "Entrega a domicilio", dirección "Carrera 15 # 80-20" y teléfono "123"
+Then el sistema debe mostrar el mensaje "El teléfono de contacto no es válido" y no debe crear el pedido
+```
+
+#### HU-15: Cola de pedidos listos para despacho
+
+**Como** REPARTIDOR, **quiero** ver los pedidos a domicilio listos para salir **para** tomar el que debo entregar primero.
+
+**AC-015.1** — Camino feliz: cola ordenada por urgencia
+```gherkin
+Given dos pedidos a domicilio en "LISTO_PARA_ENTREGA" sin repartidor, con fechas de entrega 16:00 y 12:00, y un pedido "Recoger en tienda" en "LISTO_PARA_ENTREGA"
+When el REPARTIDOR abre el panel de domicilios
+Then el sistema debe listar solo los dos pedidos a domicilio, con el de las 12:00 primero
+```
+
+**AC-015.2** — Caso de error: pedido ya tomado por otro repartidor
+```gherkin
+Given un pedido a domicilio en "EN_CAMINO" asignado a otro REPARTIDOR
+When el REPARTIDOR abre el panel de domicilios
+Then el sistema no debe listar ese pedido en la cola
+```
+
+#### HU-16: Toma de pedido e inicio de ruta
+
+**Como** REPARTIDOR, **quiero** tomar un pedido de la cola **para** iniciar la ruta de entrega.
+
+**AC-016.1** — Camino feliz: toma de pedido
+```gherkin
+Given un pedido a domicilio en "LISTO_PARA_ENTREGA" sin repartidor asignado
+When el REPARTIDOR "repartidor@caketrack.com" pulsa "Tomar pedido"
+Then el sistema debe asignarle el pedido, registrar la fecha de despacho y cambiar el estado a "EN_CAMINO"
+```
+
+**AC-016.2** — Caso de error: pedido que no es a domicilio
+```gherkin
+Given un pedido "Recoger en tienda" en "LISTO_PARA_ENTREGA"
+When el REPARTIDOR intenta tomarlo
+Then el sistema debe mostrar el mensaje "Solo los pedidos a domicilio listos pueden despacharse" y el pedido debe permanecer en "LISTO_PARA_ENTREGA"
+```
+
+**AC-016.3** — Caso de error: pedido ya tomado
+```gherkin
+Given un pedido a domicilio en "EN_CAMINO" asignado a otro REPARTIDOR
+When el REPARTIDOR intenta tomarlo
+Then el sistema debe mostrar el mensaje "Este pedido ya fue tomado por otro repartidor" y no debe reasignarlo
+```
+
+#### HU-17: Confirmación de entrega y cobro contraentrega
+
+**Como** REPARTIDOR, **quiero** confirmar la entrega y cobrar el saldo si corresponde **para** cerrar el pedido sin pendientes.
+
+**AC-017.1** — Camino feliz: entrega sin saldo pendiente
+```gherkin
+Given un pedido a domicilio en "EN_CAMINO" con total 75000 y montoAbonado 75000, asignado al REPARTIDOR
+When el REPARTIDOR confirma la entrega
+Then el sistema debe cambiar el pedido a "ENTREGADO" y registrar la fecha real de entrega
+```
+
+**AC-017.2** — Camino feliz: entrega con cobro contraentrega
+```gherkin
+Given un pedido a domicilio en "EN_CAMINO" con total 75000 y montoAbonado 37500, asignado al REPARTIDOR
+When el REPARTIDOR registra un recaudo de 37500 y confirma la entrega
+Then el sistema debe dejar el saldo en 0, cambiar el pedido a "ENTREGADO" y registrar la fecha real de entrega
+```
+
+**AC-017.3** — Caso de error: entrega con saldo y sin recaudo
+```gherkin
+Given un pedido a domicilio en "EN_CAMINO" con total 75000 y montoAbonado 37500, asignado al REPARTIDOR
+When el REPARTIDOR confirma la entrega sin registrar recaudo
+Then el sistema debe mostrar el mensaje "Debe registrar el recaudo de 37500 antes de confirmar la entrega" y el pedido debe permanecer en "EN_CAMINO"
+```
+
+**AC-017.4** — Caso de error: recaudo distinto del saldo
+```gherkin
+Given un pedido a domicilio en "EN_CAMINO" con total 75000 y montoAbonado 37500, asignado al REPARTIDOR
+When el REPARTIDOR registra un recaudo de 30000 y confirma la entrega
+Then el sistema debe mostrar el mensaje "El recaudo debe ser igual al saldo pendiente de 37500" y el pedido debe permanecer en "EN_CAMINO"
+```
+
+#### HU-18: Historial de entregas y métricas consolidadas
+
+**Como** ADMIN, **quiero** ver las métricas del día **para** conocer el desempeño de la pastelería. **Como** REPARTIDOR, **quiero** ver mi historial **para** revisar mis entregas.
+
+**AC-018.1** — Camino feliz: métricas del día para ADMIN
+```gherkin
+Given un ADMIN autenticado y, en el día actual, tres pedidos entregados, dos de ellos a domicilio, con recaudo contraentrega total de 37500
+When el ADMIN abre el panel de inicio
+Then el sistema debe mostrar 3 pedidos entregados, 2 domicilios completados y un recaudo contraentrega de 37500
+```
+
+**AC-018.2** — Camino feliz: historial propio del REPARTIDOR
+```gherkin
+Given un REPARTIDOR con dos entregas confirmadas y una entrega de otro repartidor
+When el REPARTIDOR abre su historial de entregas
+Then el sistema debe mostrar solo sus dos entregas, con fecha de entrega y recaudo
+```
+
+### 11.7 Resumen de Cobertura Sprint 3
+
+| Historia de Usuario | Criterios de Aceptación | Requisitos | Reglas |
+|---------------------|-------------------------|------------|--------|
+| Extensión HU-08: datos de domicilio | AC-008.6, AC-008.7 | REQ-CAKE-024 | BR-12 |
+| HU-15: Cola de despacho | AC-015.1, AC-015.2 | REQ-CAKE-022 | BR-11 |
+| HU-16: Toma de pedido e inicio de ruta | AC-016.1, AC-016.2, AC-016.3 | REQ-CAKE-023 | BR-11 |
+| HU-17: Confirmación y cobro contraentrega | AC-017.1, AC-017.2, AC-017.3, AC-017.4 | REQ-CAKE-025 | BR-13, BR-10 |
+| HU-18: Historial y métricas | AC-018.1, AC-018.2 | REQ-CAKE-026 | — |
+| **Total Sprint 3** | **13 criterios de aceptación** | **5 requisitos** | **3 reglas** |
+
+### 11.8 Trazabilidad de Reglas de Negocio Sprint 3
+
+| Regla de Negocio | Requisitos Asociados | Criterios de Aceptación |
+|------------------|---------------------|-------------------------|
+| BR-11: Solo domicilios listos pasan a EN_CAMINO, un repartidor por pedido | REQ-CAKE-022, REQ-CAKE-023 | AC-015.1, AC-015.2, AC-016.1, AC-016.2, AC-016.3 |
+| BR-12: Dirección y teléfono obligatorios en domicilio | REQ-CAKE-024 | AC-008.6, AC-008.7 |
+| BR-13: Recaudo contraentrega igual al saldo antes de ENTREGADO | REQ-CAKE-025 | AC-017.2, AC-017.3, AC-017.4 |
+
+### 11.9 Supuestos y Decisiones
+
+- **Supuesto**: el recaudo contraentrega debe ser exactamente el saldo pendiente. Los pagos parciales al momento de la entrega no se admiten en esta versión.
+- **Supuesto**: BR-10 sigue vigente para pedidos en tienda. Para pedidos a domicilio, el CAJERO no puede marcarlos como `ENTREGADO`; ese cierre lo hace el REPARTIDOR (BR-13).
+- **Supuesto**: las métricas "del día" se calculan con la fecha local de la pastelería (zona horaria America/Bogota).
+- **Supuesto**: el tiempo promedio de despacho a entrega se calcula solo sobre pedidos con fecha de despacho y fecha real de entrega registradas.
+- **Supuesto**: un REPARTIDOR puede tener varios pedidos en `EN_CAMINO` al mismo tiempo.
+- **Decisión tomada**: el ADMIN solo supervisa el panel de domicilios. No puede tomar pedidos ni confirmar entregas. Motivo: BR-13 hace que el repartidor reciba dinero en la entrega, y esa función debe estar separada de la supervisión. La tabla de actores (11.3) ya definía al ADMIN como supervisor; esta decisión lo deja explícito en las acciones permitidas.
+
+---
+
+**Fin del documento — SPEC-CAKETRACK-001 v1.0 (Sprint 1) / SPEC-CAKETRACK-001-S2 v2.0 (Sprint 2) / SPEC-CAKETRACK-001-S3 v3.0 (Sprint 3)**

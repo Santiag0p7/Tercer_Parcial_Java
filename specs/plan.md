@@ -463,5 +463,182 @@ T011 (entidades + repositorios)
 
 ---
 
+---
+
+## 8. Diseño Técnico — Sprint 3 (v3.0)
+
+| Campo | Valor |
+|-------|-------|
+| **ID** | PLAN-CAKETRACK-S3 |
+| **Versión** | 3.0 |
+| **Estado** | Borrador - pendiente de aprobación (Puerta 2) |
+| **Referencia** | SPEC-CAKETRACK-001-S3 v3.0 (`spec.md` sección 11), PLAN-CAKETRACK-S2 v2.0 |
+| **ADR aplicable** | ADR-001: Arquitectura monolítica sin capa service |
+
+Las secciones 1 a 7 no se modifican. Este plan extiende el enum, la entidad `Pedido` y las rutas del Sprint 2 con el flujo de domicilio.
+
+### 8.1 Extensión del enum `EstadoPedido`
+
+```
+EstadoPedido: PENDIENTE_ABONO | EN_COLA | EN_PREPARACION | HORNEANDO | LISTO_PARA_ENTREGA | EN_CAMINO | ENTREGADO | CANCELADO
+```
+
+`EN_CAMINO` se agrega entre `LISTO_PARA_ENTREGA` y `ENTREGADO`. La columna `estado` ya tiene longitud 25, suficiente para `EN_CAMINO`.
+
+### 8.2 Máquina de estados extendida
+
+Estas transiciones se suman a la tabla de la sección 7.2. Las transiciones existentes no cambian, salvo la restricción de la última fila.
+
+| Desde | Hacia | Actor | Condición | Regla |
+|-------|-------|-------|-----------|-------|
+| `LISTO_PARA_ENTREGA` | `EN_CAMINO` | REPARTIDOR | `esDomicilio = true`, sin repartidor asignado | BR-11 |
+| `EN_CAMINO` | `ENTREGADO` | REPARTIDOR | Saldo en cero, o recaudo igual al saldo registrado en la misma operación | BR-13, BR-10 |
+| `LISTO_PARA_ENTREGA` | `ENTREGADO` | CAJERO | Solo pedidos con `esDomicilio = false` y saldo en cero (sección 7.2) | BR-10 |
+
+La última fila es una restricción sobre la sección 7.2: el CAJERO no puede marcar `ENTREGADO` un pedido a domicilio. Ese cambio se valida en `CajaController` y en el método de dominio de `Pedido`.
+
+### 8.3 Extensión de la tabla `pedidos`
+
+| Columna | Tipo | Restricciones | Descripción |
+|---------|------|---------------|-------------|
+| `es_domicilio` | BOOLEAN | NOT NULL, DEFAULT FALSE | Modalidad a domicilio (BR-11) |
+| `direccion_entrega` | VARCHAR(255) | NULLABLE | Dirección obligatoria si `es_domicilio` (BR-12) |
+| `telefono_contacto` | VARCHAR(20) | NULLABLE | Teléfono obligatorio si `es_domicilio` (BR-12) |
+| `repartidor_id` | BIGINT | NULLABLE, FK → usuarios.id | Repartidor que tomó el pedido (BR-11) |
+| `fecha_despacho` | DATETIME | NULLABLE | Momento en que pasó a `EN_CAMINO` |
+| `fecha_entregado_real` | DATETIME | NULLABLE | Momento de la entrega confirmada |
+| `observacion_entrega` | VARCHAR(255) | NULLABLE | Nota opcional del repartidor |
+
+Las columnas nuevas son nullable, o tienen default, para que `ddl-auto=update` agregue las columnas sin afectar los pedidos existentes. Los pedidos anteriores quedan con `es_domicilio = false`.
+
+### 8.4 Extensión de la entidad `Pedido` (`com.caketrack.model`)
+
+Campos nuevos: `esDomicilio` (`boolean`), `direccionEntrega` (`String`), `telefonoContacto` (`String`), `repartidor` (`@ManyToOne Usuario`), `fechaDespacho` (`LocalDateTime`), `fechaEntregadoReal` (`LocalDateTime`) y `observacionEntrega` (`String`).
+
+Métodos de dominio nuevos (sin lógica de servicio):
+
+- `void definirEntrega(String direccion, String telefono)`: valida BR-12. Si la dirección tiene menos de 10 caracteres lanza `IllegalArgumentException("La dirección de entrega debe tener al menos 10 caracteres")`. Si el teléfono no cumple `^\+?[0-9]{7,15}$` lanza `IllegalArgumentException("El teléfono de contacto no es válido")`. Solo se llama cuando `esDomicilio = true`.
+- `boolean esDespachable()`: `esDomicilio && estado == LISTO_PARA_ENTREGA && repartidor == null` (BR-11).
+- `void tomarParaDespacho(Usuario repartidor, LocalDateTime ahora)`: si no es despachable lanza `IllegalStateException`, con mensaje distinto según el caso: "Solo los pedidos a domicilio listos pueden despacharse" o "Este pedido ya fue tomado por otro repartidor". Asigna repartidor, `fechaDespacho` y cambia a `EN_CAMINO`.
+- `void confirmarEntregaDomicilio(BigDecimal recaudo, String observacion, LocalDateTime ahora)`: si el saldo es mayor que cero, exige que `recaudo` sea igual al saldo. Si no, lanza `IllegalStateException("Debe registrar el recaudo de X antes de confirmar la entrega")`, y si es distinto lanza `IllegalStateException("El recaudo debe ser igual al saldo pendiente de X")`. Con recaudo válido registra el pago, guarda `observacionEntrega`, `fechaEntregadoReal` y cambia a `ENTREGADO`.
+
+`marcarEntregado()` (Sprint 2) se ajusta: si `esDomicilio` es verdadero lanza `IllegalStateException("Los pedidos a domicilio se entregan desde el panel de domicilios")`. Esto impide que el CAJERO cierre un pedido a domicilio.
+
+### 8.5 Repositorio `PedidoRepository` (consultas nuevas)
+
+Se agregan sin modificar las consultas del Sprint 2:
+
+- `List<Pedido> findByEstadoAndEsDomicilioTrueAndRepartidorIsNullOrderByFechaEntregaAsc(EstadoPedido estado)`: cola de despacho (REQ-CAKE-022).
+- `List<Pedido> findByRepartidorAndEstadoOrderByFechaDespachoAsc(Usuario repartidor, EstadoPedido estado)`: pedidos en ruta del repartidor.
+- `List<Pedido> findByRepartidorAndEstadoOrderByFechaEntregadoRealDesc(Usuario repartidor, EstadoPedido estado)`: historial propio del repartidor (REQ-CAKE-026).
+- `List<Pedido> findByEstadoAndFechaEntregadoRealBetween(EstadoPedido estado, LocalDateTime desde, LocalDateTime hasta)`: métricas del día (REQ-CAKE-026).
+
+Las métricas de tiempo promedio y recaudo se calculan en `HomeController` a partir de esta lista. No se usan consultas agregadas en SQL, porque el volumen de la pastelería es bajo y así la regla queda en código de dominio.
+
+### 8.6 Controladores (`@Controller`)
+
+**DomicilioController** (`/domicilios/**`, ya permitido en `SecurityConfig` para REPARTIDOR y ADMIN)
+
+| Método | Ruta HTTP | Acción | Roles permitidos |
+|--------|-----------|--------|------------------|
+| GET | `/domicilios/panel` | Cola de despacho (REQ-CAKE-022) y pedidos en ruta del repartidor autenticado | REPARTIDOR, ADMIN |
+| POST | `/domicilios/{id}/tomar` | Toma el pedido y cambia a `EN_CAMINO` (REQ-CAKE-023, BR-11) | REPARTIDOR |
+| POST | `/domicilios/{id}/confirmar-entrega` | Confirma entrega con recaudo (REQ-CAKE-025, BR-13) | REPARTIDOR |
+| GET | `/domicilios/historial` | Historial de entregas del repartidor autenticado (REQ-CAKE-026) | REPARTIDOR |
+
+El ADMIN solo tiene acceso de lectura al panel (`GET /domicilios/panel`). Esta decisión viene de la sección 11.9 de la spec: el ADMIN supervisa y no maneja dinero de contraentrega. Las rutas POST quedan restringidas a REPARTIDOR en `SecurityConfig` (ver sección 8.7).
+
+**PedidoController** (ajuste mínimo, Sprint 2)
+
+- `POST /pedidos/nuevo` recibe los parámetros `esDomicilio`, `direccionEntrega` y `telefonoContacto`. Si `esDomicilio` es verdadero llama a `definirEntrega(...)` antes de guardar. Los parámetros nuevos son opcionales para no romper los formularios existentes.
+- La modalidad "Recoger en tienda" es el valor por defecto.
+
+**CajaController** (ajuste mínimo, Sprint 2)
+
+- `POST /caja/pedidos/{id}/entregar` no cambia la URL. El método de dominio rechaza pedidos a domicilio (sección 8.4).
+
+**HomeController** (métricas, Sprint 1 y 2)
+
+- Las métricas de `/inicio` se calculan aquí porque esa es la ruta que sirve este controlador. El encargo mencionaba `AuthController`, pero `AuthController` solo gestiona login, recuperación y restablecimiento.
+- Métricas para ADMIN: pedidos entregados hoy, domicilios completados hoy, recaudo contraentrega de hoy (suma de los recaudos registrados en la entrega) y tiempo promedio de despacho a entrega, en horas.
+
+### 8.7 Matriz de permisos Sprint 3 (ampliación de la sección 7.7)
+
+| Ruta | CLIENTE | CAJERO | PASTELERO | REPARTIDOR | ADMIN | Público |
+|------|---------|--------|-----------|------------|-------|---------|
+| `/domicilios/**` | ❌ | ❌ | ❌ | ✅ | ✅ | — |
+| `/pedidos/**` | ✅ | ✅ | ❌ | ❌ | ✅ | — |
+| `/caja/**` | ❌ | ✅ | ❌ | ❌ | ✅ | — |
+
+Un CLIENTE que intente acceder a `/domicilios/**` recibe 403, por la regla `hasAnyRole("REPARTIDOR", "ADMIN")` ya existente en `SecurityConfig`.
+
+Para cerrar la decisión de la sección 8.6, `SecurityConfig` necesita una regla adicional que se evalúe antes de la regla general de `/domicilios/**`:
+
+- `POST /domicilios/**` → solo `hasRole("REPARTIDOR")`. Un ADMIN que intente tomar un pedido o confirmar una entrega recibe 403.
+- `GET /domicilios/**` → `hasAnyRole("REPARTIDOR", "ADMIN")`, sin cambios.
+
+Este cambio se implementa en T019.
+
+### 8.8 Matriz de cobertura Sprint 3: requisito → componente → vista → prueba
+
+| Requisito | HU | Componente Java | Vista Thymeleaf | Prueba |
+|-----------|----|-----------------|-----------------|--------|
+| **REQ-CAKE-022** | HU-15 | `DomicilioController` + `PedidoRepository.findByEstadoAndEsDomicilioTrue...` | `domicilios/panel.html` | `DomicilioRepartidorTest` |
+| **REQ-CAKE-023** | HU-16 | `DomicilioController` + `Pedido.tomarParaDespacho()` | `domicilios/panel.html` | `DomicilioRepartidorTest` |
+| **REQ-CAKE-024** | Ext. HU-08 | `PedidoController` + `Pedido.definirEntrega()` | `pedidos/nuevo.html` | `DomicilioRepartidorTest` |
+| **REQ-CAKE-025** | HU-17 | `DomicilioController` + `Pedido.confirmarEntregaDomicilio()` | `domicilios/panel.html` | `DomicilioRepartidorTest` |
+| **REQ-CAKE-026** | HU-18 | `HomeController` (métricas) + `DomicilioController` (historial) | `inicio.html`, `domicilios/historial.html` | `DomicilioRepartidorTest` |
+
+### 8.9 Estructura de archivos Sprint 3
+
+```
+src/main/java/com/caketrack/
+├── model/
+│   ├── EstadoPedido.java                    (T017, modificado)
+│   └── Pedido.java                          (T017, T019, modificado)
+├── repository/
+│   └── PedidoRepository.java                (T017, modificado)
+└── controller/
+    ├── DomicilioController.java             (T019, nuevo)
+    ├── PedidoController.java                (T019, modificado)
+    ├── CajaController.java                  (T019, modificado)
+    └── HomeController.java                  (T020, modificado)
+
+src/main/resources/templates/
+├── fragments/layout.html                    (T020, modificado: enlace Domicilios)
+├── pedidos/nuevo.html                       (T019, modificado: modalidad y dirección)
+├── domicilios/
+│   ├── panel.html                           (T019, nuevo)
+│   └── historial.html                       (T019, nuevo)
+└── inicio.html                              (T020, modificado: métricas)
+
+src/test/java/com/caketrack/
+└── DomicilioRepartidorTest.java             (T018, nuevo)
+```
+
+La vista `domicilios/historial.html` se agrega al plan original porque REQ-CAKE-026 pide el historial del repartidor y ese historial necesita una pantalla propia.
+
+Todas las vistas nuevas siguen `/specs/design.md`, usan `/css/caketrack.css` y el layout del sidebar izquierdo. No se crea ninguna clase `*Service`.
+
+### 8.10 Supuestos y decisiones de diseño
+
+- **Recaudo exacto**: el recaudo contraentrega se valida contra el saldo calculado en el momento de confirmar. No se admiten pagos parciales.
+- **Zona horaria**: las métricas "del día" usan `America/Bogota` para definir el inicio y el fin del día.
+- **Cálculo de métricas**: el tiempo promedio se calcula con los pedidos que tienen `fechaDespacho` y `fechaEntregadoReal`. Los pedidos sin ambas fechas se excluyen.
+- **Concurrencia de toma**: dos repartidores pueden intentar tomar el mismo pedido a la vez. La toma usa `findByIdForUpdate` (bloqueo pesimista, igual que el KDS en T015) y revisa `repartidor == null` dentro de la transacción.
+- **Cierre en tienda**: BR-10 sigue aplicando a pedidos en tienda. Para domicilios el cierre pasa por `confirmarEntregaDomicilio`.
+
+### 8.11 Dependencias entre tareas Sprint 3
+
+```
+T017 (enum, campos de domicilio, consultas)
+  └── T018 [prueba] → T019 (controlador, vistas de domicilio y formulario)
+        └── T020 (sidebar, métricas en inicio, suite completa Sprints 1, 2 y 3)
+```
+
+---
+
+**Fin del documento — PLAN-CAKETRACK-S3 v3.0 (Sprint 3)**
+
 **Fin del documento — PLAN-CAKETRACK-S2 v2.0 (Sprint 2)**
 **Fin del documento — PLAN-CAKETRACK-S1 v1.0 (Sprint 1)**
