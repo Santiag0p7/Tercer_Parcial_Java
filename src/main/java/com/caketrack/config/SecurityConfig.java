@@ -3,6 +3,7 @@ package com.caketrack.config;
 import com.caketrack.repository.UsuarioRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -28,6 +29,7 @@ public class SecurityConfig {
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/caja/**").hasAnyRole("CAJERO", "ADMIN")
                 .requestMatchers("/cocina/**").hasAnyRole("PASTELERO", "ADMIN")
+                .requestMatchers(HttpMethod.POST, "/domicilios/**").hasRole("REPARTIDOR")
                 .requestMatchers("/domicilios/**").hasAnyRole("REPARTIDOR", "ADMIN")
                 .requestMatchers("/pedidos/**").hasAnyRole("CLIENTE", "CAJERO", "ADMIN")
                 .requestMatchers("/inicio", "/catalogo/**", "/mis-pedidos/**").authenticated()

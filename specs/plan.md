@@ -638,6 +638,14 @@ T017 (enum, campos de domicilio, consultas)
 
 ---
 
+### 8.12 Ajustes registrados durante la implementación
+
+- `definirEntrega(direccion, telefono)` valida BR-12 y además marca `esDomicilio = true`. Por eso `PedidoController` solo lo invoca cuando la modalidad es domicilio.
+- El historial del repartidor se muestra dentro de `/domicilios/panel` (sección "Entregas recientes") y no en una ruta aparte. La ruta `/domicilios/historial` de la tabla 8.6 queda sin implementar.
+- `marcarEntregado()` (Sprint 2) ahora registra `fechaEntregadoReal`, para que las métricas de HU-18 incluyan también las entregas en tienda.
+- `CajaController` solo lista los pedidos a domicilio en `PENDIENTE_ABONO`; los que están `LISTO_PARA_ENTREGA` no aparecen en caja porque los procesa el repartidor.
+- Las métricas del ADMIN no incluyen recaudo contraentrega total (ver la limitación en spec 11.9).
+
 **Fin del documento — PLAN-CAKETRACK-S3 v3.0 (Sprint 3)**
 
 **Fin del documento — PLAN-CAKETRACK-S2 v2.0 (Sprint 2)**

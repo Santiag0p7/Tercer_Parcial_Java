@@ -2,6 +2,7 @@ package com.caketrack.controller;
 
 import com.caketrack.model.EstadoPedido;
 import com.caketrack.model.Ingrediente;
+import com.caketrack.model.Pedido;
 import com.caketrack.model.Producto;
 import com.caketrack.repository.IngredienteRepository;
 import com.caketrack.repository.PedidoRepository;
@@ -13,8 +14,15 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.math.BigDecimal;
+import java.security.Principal;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
+import java.util.OptionalDouble;
 
 @Controller
 public class HomeController {
@@ -53,7 +61,26 @@ public class HomeController {
     }
 
     @GetMapping("/inicio")
-    public String inicio(Model model) {
+    public String inicio(Principal principal, Model model) {
+        LocalDate hoy = LocalDate.now(ZoneId.of("America/Bogota"));
+        LocalDateTime desde = hoy.atStartOfDay();
+        LocalDateTime hasta = hoy.plusDays(1).atStartOfDay();
+        List<Pedido> entregadosHoy = pedidoRepository.findByEstadoAndFechaEntregadoRealBetween(
+                EstadoPedido.ENTREGADO, desde, hasta);
+        List<Pedido> domiciliosHoy = entregadosHoy.stream().filter(Pedido::isEsDomicilio).toList();
+        OptionalDouble tiempoPromedio = domiciliosHoy.stream()
+                .filter(pedido -> pedido.getFechaDespacho() != null)
+                .mapToLong(pedido -> Duration.between(pedido.getFechaDespacho(), pedido.getFechaEntregadoReal()).toMinutes())
+                .average();
+        model.addAttribute("entregadosHoy", entregadosHoy.size());
+        model.addAttribute("domiciliosCompletadosHoy", domiciliosHoy.size());
+        model.addAttribute("ventasHoy", entregadosHoy.stream().map(Pedido::getTotal).reduce(BigDecimal.ZERO, BigDecimal::add));
+        model.addAttribute("tiempoPromedioHoras", tiempoPromedio.isPresent() ? tiempoPromedio.getAsDouble() / 60 : null);
+        model.addAttribute("domiciliosPendientes", pedidoRepository.findByEstadoAndEsDomicilioTrueAndRepartidorIsNullOrderByFechaEntregaAsc(
+                EstadoPedido.LISTO_PARA_ENTREGA).size());
+        model.addAttribute("domiciliosEnCamino", pedidoRepository.findByEstadoOrderByFechaCreacionAsc(EstadoPedido.EN_CAMINO).size());
+        usuarioRepository.findByCorreo(principal.getName()).ifPresent(usuario -> model.addAttribute("misEnCamino",
+                pedidoRepository.findByRepartidorAndEstadoOrderByFechaDespachoAsc(usuario, EstadoPedido.EN_CAMINO).size()));
         model.addAttribute("pedidosPendientesAbono", pedidoRepository.findByEstadoOrderByFechaCreacionAsc(EstadoPedido.PENDIENTE_ABONO).size());
         model.addAttribute("pedidosEnCocina", pedidoRepository.findByEstadoInOrderByFechaEntregaAsc(
                 List.of(EstadoPedido.EN_COLA, EstadoPedido.EN_PREPARACION, EstadoPedido.HORNEANDO)).size());

@@ -6,6 +6,7 @@ public enum EstadoPedido {
     EN_PREPARACION,
     HORNEANDO,
     LISTO_PARA_ENTREGA,
+    EN_CAMINO,
     ENTREGADO,
     CANCELADO
 }

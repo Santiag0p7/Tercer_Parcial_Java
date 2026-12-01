@@ -43,6 +43,9 @@
                 <li class="nav-item" sec:authorize="hasAnyRole('PASTELERO', 'ADMIN')">
                     <a class="nav-link" th:href="@{/cocina/kds}"><i class="bi bi-fire"></i> Cocina</a>
                 </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('REPARTIDOR', 'ADMIN')">
+                    <a class="nav-link" th:href="@{/domicilios/panel}"><i class="bi bi-truck"></i> Domicilios</a>
+                </li>
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link" th:href="@{/admin/usuarios}"><i class="bi bi-people"></i> Usuarios</a>
                 </li>

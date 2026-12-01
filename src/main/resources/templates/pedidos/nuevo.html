@@ -29,6 +29,41 @@
 
                 <div class="card mb-4">
                     <div class="card-body">
+                        <h2 class="h5 mb-3">Entrega</h2>
+                        <div class="row row-cols-1 row-cols-sm-2 g-2 mb-3">
+                            <div class="col">
+                                <input type="radio" class="btn-check" name="esDomicilio" id="modoTienda" value="false"
+                                       th:checked="${esDomicilio != true}">
+                                <label class="btn btn-outline-primary w-100 py-2" for="modoTienda">
+                                    <i class="bi bi-shop"></i> Recoger en tienda
+                                </label>
+                            </div>
+                            <div class="col">
+                                <input type="radio" class="btn-check" name="esDomicilio" id="modoDomicilio" value="true"
+                                       th:checked="${esDomicilio == true}">
+                                <label class="btn btn-outline-primary w-100 py-2" for="modoDomicilio">
+                                    <i class="bi bi-truck"></i> Entrega a domicilio
+                                </label>
+                            </div>
+                        </div>
+                        <div id="panelDomicilio" class="row g-3" th:classappend="${esDomicilio} ? '' : 'd-none'">
+                            <div class="col-md-8">
+                                <label for="direccionEntrega" class="form-label">Dirección de entrega</label>
+                                <input type="text" class="form-control" id="direccionEntrega" name="direccionEntrega"
+                                       th:value="${direccionEntrega}" maxlength="255" placeholder="Calle, número, barrio y referencia">
+                                <div class="form-text">Mínimo 10 caracteres.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="telefonoContacto" class="form-label">Teléfono de contacto</label>
+                                <input type="tel" class="form-control" id="telefonoContacto" name="telefonoContacto"
+                                       th:value="${telefonoContacto}" maxlength="16" placeholder="3001234567">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
                         <h2 class="h5 mb-1">Del catálogo</h2>
                         <p class="form-text mb-3">Elige la cantidad de cada producto. Solo se muestran productos disponibles.</p>
 
@@ -189,6 +224,17 @@
             }
         }
         interruptor.addEventListener('change', aplicarMinimo);
+
+        var radiosModo = document.querySelectorAll('input[name="esDomicilio"]');
+        var panelDomicilio = document.getElementById('panelDomicilio');
+        var camposDomicilio = panelDomicilio.querySelectorAll('input');
+        function mostrarDomicilio() {
+            var esDomicilio = document.getElementById('modoDomicilio').checked;
+            panelDomicilio.classList.toggle('d-none', !esDomicilio);
+            camposDomicilio.forEach(function (campo) { campo.required = esDomicilio; });
+        }
+        radiosModo.forEach(function (radio) { radio.addEventListener('change', mostrarDomicilio); });
+        mostrarDomicilio();
 
         recalcular();
         mostrarPersonalizacion();

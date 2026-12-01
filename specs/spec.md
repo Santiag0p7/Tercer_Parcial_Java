@@ -851,6 +851,7 @@ Then el sistema debe mostrar solo sus dos entregas, con fecha de entrega y recau
 - **Supuesto**: las métricas "del día" se calculan con la fecha local de la pastelería (zona horaria America/Bogota).
 - **Supuesto**: el tiempo promedio de despacho a entrega se calcula solo sobre pedidos con fecha de despacho y fecha real de entrega registradas.
 - **Supuesto**: un REPARTIDOR puede tener varios pedidos en `EN_CAMINO` al mismo tiempo.
+- **Limitación conocida (AC-018.1)**: el recaudo contraentrega exacto no se guarda por separado. El campo `montoAbonado` acumula todos los pagos y el recaudo queda registrado solo como referencia `CONTRAENTREGA`. Por eso el panel del ADMIN muestra ventas del día, domicilios completados y tiempo promedio, pero no un total de recaudo contraentrega. Para mostrarlo habría que agregar un campo `montoContraentrega`, que queda fuera de este sprint.
 - **Decisión tomada**: el ADMIN solo supervisa el panel de domicilios. No puede tomar pedidos ni confirmar entregas. Motivo: BR-13 hace que el repartidor reciba dinero en la entrega, y esa función debe estar separada de la supervisión. La tabla de actores (11.3) ya definía al ADMIN como supervisor; esta decisión lo deja explícito en las acciones permitidas.
 
 ---

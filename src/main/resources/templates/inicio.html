@@ -56,11 +56,31 @@
             </div>
         </div>
 
+        <div class="col" sec:authorize="hasRole('ADMIN')">
+            <div class="tarjeta-panel h-100">
+                <i class="bi bi-graph-up"></i>
+                <h2 class="h5">Métricas de hoy</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li>Pedidos entregados: <strong th:text="${entregadosHoy}">0</strong></li>
+                    <li>Domicilios completados: <strong th:text="${domiciliosCompletadosHoy}">0</strong></li>
+                    <li>Ventas del día: <strong th:text="${#numbers.formatDecimal(ventasHoy, 1, 'POINT', 0, 'COMMA')}">0</strong></li>
+                    <li>Domicilios pendientes de salir: <strong th:text="${domiciliosPendientes}">0</strong></li>
+                    <li>Domicilios en camino: <strong th:text="${domiciliosEnCamino}">0</strong></li>
+                    <li th:if="${tiempoPromedioHoras != null}">Tiempo promedio de entrega:
+                        <strong th:text="${#numbers.formatDecimal(tiempoPromedioHoras, 1, 'POINT', 1, 'COMMA')} + ' h'">0 h</strong></li>
+                </ul>
+            </div>
+        </div>
+
         <div class="col" sec:authorize="hasRole('REPARTIDOR')">
             <div class="tarjeta-panel h-100">
                 <i class="bi bi-bicycle"></i>
-                <h2 class="h5">Entregas</h2>
-                <p class="small mb-0">Tu panel de entregas llegará en una próxima versión de CakeTrack.</p>
+                <h2 class="h5">Domicilios</h2>
+                <p class="small">
+                    Pedidos en tu ruta:
+                    <strong th:text="${misEnCamino}">0</strong>
+                </p>
+                <a class="btn btn-outline-berry btn-sm" th:href="@{/domicilios/panel}">Abrir panel de entregas</a>
             </div>
         </div>
 

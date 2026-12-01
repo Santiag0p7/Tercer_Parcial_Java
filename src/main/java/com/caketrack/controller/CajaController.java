@@ -32,7 +32,9 @@ public class CajaController {
     @GetMapping("/caja/validacion-abonos")
     public String listado(Model model) {
         model.addAttribute("pedidos", pedidoRepository.findByEstadoInOrderByFechaEntregaAsc(
-                List.of(EstadoPedido.PENDIENTE_ABONO, EstadoPedido.LISTO_PARA_ENTREGA)));
+                        List.of(EstadoPedido.PENDIENTE_ABONO, EstadoPedido.LISTO_PARA_ENTREGA)).stream()
+                .filter(pedido -> !pedido.isEsDomicilio() || pedido.getEstado() == EstadoPedido.PENDIENTE_ABONO)
+                .toList());
         return VISTA_VALIDACION;
     }
 

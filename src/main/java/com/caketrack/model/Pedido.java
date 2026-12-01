@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 
 @Entity
@@ -97,6 +98,28 @@ public class Pedido {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "es_domicilio", nullable = false)
+    private boolean esDomicilio = false;
+
+    @Column(name = "direccion_entrega", length = 255)
+    private String direccionEntrega;
+
+    @Column(name = "telefono_contacto", length = 20)
+    private String telefonoContacto;
+
+    @ManyToOne
+    @JoinColumn(name = "repartidor_id")
+    private Usuario repartidor;
+
+    @Column(name = "fecha_despacho")
+    private LocalDateTime fechaDespacho;
+
+    @Column(name = "fecha_entregado_real")
+    private LocalDateTime fechaEntregadoReal;
+
+    @Column(name = "observacion_entrega", length = 255)
+    private String observacionEntrega;
 
     public Pedido(Usuario cliente, LocalDateTime fechaCreacion, LocalDateTime fechaEntrega, boolean esPersonalizado) {
         this.cliente = cliente;
@@ -194,6 +217,9 @@ public class Pedido {
     }
 
     public void marcarEntregado() {
+        if (esDomicilio) {
+            throw new IllegalStateException("Los pedidos a domicilio se entregan desde el panel de domicilios");
+        }
         if (estado != EstadoPedido.LISTO_PARA_ENTREGA) {
             throw new IllegalStateException("Solo los pedidos listos pueden entregarse");
         }
@@ -201,6 +227,60 @@ public class Pedido {
             throw new IllegalStateException("El pedido tiene saldo pendiente de "
                     + getSaldoPendiente().stripTrailingZeros().toPlainString());
         }
+        this.fechaEntregadoReal = LocalDateTime.now();
+        this.estado = EstadoPedido.ENTREGADO;
+    }
+
+    public void definirEntrega(String direccion, String telefono) {
+        String dir = direccion == null ? "" : direccion.trim();
+        String tel = telefono == null ? "" : telefono.trim();
+        if (dir.length() < 10) {
+            throw new IllegalArgumentException("La dirección de entrega debe tener al menos 10 caracteres");
+        }
+        if (!tel.matches("^\\+?[0-9]{7,15}$")) {
+            throw new IllegalArgumentException("El teléfono de contacto no es válido");
+        }
+        this.esDomicilio = true;
+        this.direccionEntrega = dir;
+        this.telefonoContacto = tel;
+    }
+
+    public boolean esDespachable() {
+        return esDomicilio && estado == EstadoPedido.LISTO_PARA_ENTREGA && repartidor == null;
+    }
+
+    public void tomarParaDespacho(Usuario quien, LocalDateTime ahora) {
+        if (repartidor != null && estado == EstadoPedido.EN_CAMINO) {
+            throw new IllegalStateException("Este pedido ya fue tomado por otro repartidor");
+        }
+        if (!esDespachable()) {
+            throw new IllegalStateException("Solo los pedidos a domicilio listos pueden despacharse");
+        }
+        this.repartidor = quien;
+        this.fechaDespacho = ahora;
+        this.estado = EstadoPedido.EN_CAMINO;
+    }
+
+    public void confirmarEntregaDomicilio(Usuario quien, BigDecimal recaudo, String observacion, LocalDateTime ahora) {
+        if (estado != EstadoPedido.EN_CAMINO) {
+            throw new IllegalStateException("Solo los pedidos en camino pueden confirmarse como entregados");
+        }
+        if (repartidor == null || !Objects.equals(repartidor.getId(), quien.getId())) {
+            throw new IllegalStateException("Este pedido está asignado a otro repartidor");
+        }
+        BigDecimal saldo = getSaldoPendiente();
+        String saldoTexto = saldo.stripTrailingZeros().toPlainString();
+        if (saldo.signum() > 0) {
+            if (recaudo == null || recaudo.signum() <= 0) {
+                throw new IllegalStateException("Debe registrar el recaudo de " + saldoTexto + " antes de confirmar la entrega");
+            }
+            if (recaudo.compareTo(saldo) != 0) {
+                throw new IllegalStateException("El recaudo debe ser igual al saldo pendiente de " + saldoTexto);
+            }
+            registrarPago(recaudo, "CONTRAENTREGA");
+        }
+        this.observacionEntrega = observacion == null || observacion.isBlank() ? null : observacion.trim();
+        this.fechaEntregadoReal = ahora;
         this.estado = EstadoPedido.ENTREGADO;
     }
 

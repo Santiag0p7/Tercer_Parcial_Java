@@ -64,6 +64,9 @@ public class PedidoController {
                               @RequestParam(name = "dedicatoria", required = false) String dedicatoria,
                               @RequestParam(name = "porciones", required = false) Integer porciones,
                               @RequestParam(name = "notasAdicionales", required = false) String notasAdicionales,
+                              @RequestParam(name = "esDomicilio", defaultValue = "false") boolean esDomicilio,
+                              @RequestParam(name = "direccionEntrega", required = false) String direccionEntrega,
+                              @RequestParam(name = "telefonoContacto", required = false) String telefonoContacto,
                               @RequestParam(name = "fechaEntrega")
                               @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime fechaEntrega,
                               @RequestParam(name = "productoId", required = false) List<Long> productoIds,
@@ -83,6 +86,13 @@ public class PedidoController {
         if (error == null) {
             pedido = new Pedido(cliente, ahora, fechaEntrega, esPersonalizado);
             error = agregarProductos(pedido, productoIds, cantidades);
+        }
+        if (error == null && esDomicilio) {
+            try {
+                pedido.definirEntrega(direccionEntrega, telefonoContacto);
+            } catch (IllegalArgumentException e) {
+                error = e.getMessage();
+            }
         }
         if (error == null && esPersonalizado) {
             if (!tieneEspecificacionesMinimas(saborBizcocho, relleno, porciones)) {
@@ -108,6 +118,9 @@ public class PedidoController {
             model.addAttribute("dedicatoria", dedicatoria);
             model.addAttribute("porciones", porciones);
             model.addAttribute("notasAdicionales", notasAdicionales);
+            model.addAttribute("esDomicilio", esDomicilio);
+            model.addAttribute("direccionEntrega", direccionEntrega);
+            model.addAttribute("telefonoContacto", telefonoContacto);
             cargarFormulario(model);
             return VISTA_NUEVO;
         }
