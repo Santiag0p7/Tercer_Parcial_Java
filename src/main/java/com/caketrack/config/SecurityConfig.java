@@ -23,7 +23,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/recuperar", "/restablecer", "/css/**", "/js/**", "/img/**", "/error").permitAll()
+                .requestMatchers("/", "/login", "/recuperar", "/restablecer", "/catalogo", "/css/**", "/js/**", "/img/**", "/images/**", "/error").permitAll()
                 .requestMatchers("/admin/usuarios/**").hasRole("ADMIN")
                 .requestMatchers("/admin/ingredientes/**", "/admin/productos/**").hasAnyRole("ADMIN", "PASTELERO")
                 .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -32,7 +32,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/domicilios/**").hasRole("REPARTIDOR")
                 .requestMatchers("/domicilios/**").hasAnyRole("REPARTIDOR", "ADMIN")
                 .requestMatchers("/pedidos/**").hasAnyRole("CLIENTE", "CAJERO", "ADMIN")
-                .requestMatchers("/inicio", "/catalogo/**", "/mis-pedidos/**").authenticated()
+                .requestMatchers("/inicio", "/mis-pedidos/**").authenticated()
                 .anyRequest().authenticated())
             .formLogin(form -> form
                 .loginPage("/login")
