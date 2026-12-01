@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Torta de fresas con crema">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf4"/>
+      <stop offset="1" stop-color="#f6eee4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#fondo)"/>
+  <circle cx="130" cy="120" r="74" fill="#f6eee4" opacity="0.85"/>
+  <circle cx="676" cy="140" r="56" fill="#f6eee4" opacity="0.6"/>
+  <ellipse cx="400" cy="505" rx="250" ry="38" fill="#efe4d6"/>
+  <rect x="215" y="365" width="370" height="135" rx="26" fill="#c98b3d" fill-opacity="0.85"/>
+  <rect x="215" y="395" width="370" height="26" fill="#f6eee4"/>
+  <rect x="215" y="445" width="370" height="24" fill="#f6eee4"/>
+  <rect x="280" y="250" width="240" height="115" rx="22" fill="#c98b3d" fill-opacity="0.85"/>
+  <rect x="280" y="280" width="240" height="22" fill="#f6eee4"/>
+  <path d="M280 252 h240 a22 22 0 0 1 22 22 v22 h-22 v28 h-26 v-28 h-34 v42 h-24 v-42 h-38 v28 h-26 v-28 h-34 v42 h-24 v-42 h-34 v28 h-26 v-28 h-22 v-22 a22 22 0 0 1 22 -22 z" fill="#fffaf4"/>
+  <g fill="#b5345a">
+    <circle cx="330" cy="232" r="20"/>
+    <circle cx="400" cy="222" r="24"/>
+    <circle cx="470" cy="234" r="19"/>
+  </g>
+  <g fill="#5f7f45">
+    <path d="M330 214 l-14 -16 l20 6 z"/>
+    <path d="M400 202 l-16 -18 l22 7 z"/>
+    <path d="M470 216 l-13 -15 l19 6 z"/>
+  </g>
+  <g fill="#b5345a" opacity="0.9">
+    <circle cx="268" cy="330" r="12"/>
+    <circle cx="532" cy="336" r="11"/>
+    <circle cx="300" cy="420" r="9"/>
+  </g>
+  <g fill="#fffaf4" opacity="0.85">
+    <circle cx="250" cy="300" r="4"/><circle cx="545" cy="300" r="3"/>
+    <circle cx="480" cy="410" r="4"/><circle cx="320" cy="470" r="3"/>
+  </g>
+</svg>

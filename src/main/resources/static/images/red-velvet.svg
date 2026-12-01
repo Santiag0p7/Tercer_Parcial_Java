@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Torta red velvet con frosting de queso crema">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffaf4"/>
+      <stop offset="1" stop-color="#f6eee4"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#fondo)"/>
+  <circle cx="126" cy="118" r="76" fill="#f6eee4" opacity="0.8"/>
+  <circle cx="684" cy="146" r="58" fill="#f6eee4" opacity="0.6"/>
+  <ellipse cx="400" cy="505" rx="250" ry="38" fill="#efe4d6"/>
+  <rect x="215" y="360" width="370" height="140" rx="26" fill="#8f2444"/>
+  <rect x="215" y="392" width="370" height="26" fill="#fffaf4"/>
+  <rect x="215" y="446" width="370" height="24" fill="#fffaf4"/>
+  <rect x="280" y="242" width="240" height="118" rx="22" fill="#b5345a"/>
+  <rect x="280" y="274" width="240" height="22" fill="#fffaf4"/>
+  <path d="M280 244 h240 a22 22 0 0 1 22 22 v20 h-24 v26 h-24 v-26 h-32 v40 h-24 v-40 h-34 v26 h-24 v-26 h-32 v40 h-24 v-40 h-24 v-20 a22 22 0 0 1 22 -22 z" fill="#fffaf4"/>
+  <g fill="#b5345a" opacity="0.85">
+    <circle cx="300" cy="228" r="7"/>
+    <circle cx="356" cy="218" r="6"/>
+    <circle cx="412" cy="226" r="8"/>
+    <circle cx="470" cy="216" r="6"/>
+    <circle cx="508" cy="230" r="7"/>
+  </g>
+  <g fill="#fffaf4" opacity="0.9">
+    <circle cx="252" cy="336" r="4"/><circle cx="540" cy="342" r="3"/>
+    <circle cx="310" cy="418" r="4"/><circle cx="486" cy="430" r="3"/>
+  </g>
+</svg>

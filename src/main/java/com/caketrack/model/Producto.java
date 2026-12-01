@@ -10,6 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -24,6 +25,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Entity
@@ -56,6 +58,9 @@ public class Producto {
 
     @Column(columnDefinition = "TEXT")
     private String descripcion;
+
+    @Column(name = "imagen_url", length = 255)
+    private String imagenUrl;
 
     @OneToMany(mappedBy = "producto", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RecetaItem> receta = new ArrayList<>();
@@ -110,5 +115,41 @@ public class Producto {
 
     public boolean isDisponibleReal() {
         return disponible && tieneReceta();
+    }
+
+    public void asignarImagen(String imagenUrl) {
+        this.imagenUrl = (imagenUrl == null || imagenUrl.isBlank()) ? null : imagenUrl.trim();
+    }
+
+    /**
+     * Imagen del producto. Si no se cargó una explícita, se deduce del nombre.
+     * El orden importa: los ingredientes concretos se evalúan antes que la categoría
+     * genérica "postre", para que "Postre de fresas" use la imagen de fresas.
+     */
+    @Transient
+    public String getImagenEfectiva() {
+        if (imagenUrl != null && !imagenUrl.isBlank()) {
+            return imagenUrl;
+        }
+        String clave = nombre == null ? "" : nombre.toLowerCase(Locale.ROOT);
+        if (clave.contains("red velvet") || clave.contains("terciopelo")) {
+            return "/images/red-velvet.svg";
+        }
+        if (clave.contains("cheesecake") || clave.contains("queso")) {
+            return "/images/cheesecake.svg";
+        }
+        if (clave.contains("fresa") || clave.contains("frutos rojos") || clave.contains("frambuesa")) {
+            return "/images/torta-fresa.svg";
+        }
+        if (clave.contains("cupcake") || clave.contains("muffin")) {
+            return "/images/cupcakes.svg";
+        }
+        if (clave.contains("chocolate") || clave.contains("cacao") || clave.contains("brownie")) {
+            return "/images/torta-chocolate.svg";
+        }
+        if (clave.contains("postre")) {
+            return "/images/cupcakes.svg";
+        }
+        return "/images/pastel-artesanal-default.svg";
     }
 }

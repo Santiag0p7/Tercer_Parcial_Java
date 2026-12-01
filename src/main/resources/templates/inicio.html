@@ -6,9 +6,17 @@
 <div th:replace="~{fragments/layout :: navbar}"></div>
 
 <main class="container py-4">
-    <p class="etiqueta">Panel de trabajo</p>
-    <h1 class="h3 mb-1">Hola, <span th:text="${#authentication.name}">usuario</span></h1>
-    <p class="texto-destacado mb-4">Estas son las herramientas disponibles para tu rol.</p>
+    <div class="card mb-4">
+        <div class="card-body d-flex flex-column flex-md-row align-items-center gap-4">
+            <div class="flex-grow-1">
+                <p class="etiqueta">Panel de trabajo</p>
+                <h1 class="h3 mb-1">Hola, <span th:text="${#authentication.name}">usuario</span></h1>
+                <p class="texto-destacado mb-0">Estas son las herramientas disponibles para tu rol.</p>
+            </div>
+            <img class="banner-inicio" th:src="@{/images/adorno-inicio.svg}" alt="" aria-hidden="true"
+                 onerror="this.onerror=null;this.style.display='none';">
+        </div>
+    </div>
 
     <div class="row row-cols-1 row-cols-md-2 g-4">
         <div class="col">

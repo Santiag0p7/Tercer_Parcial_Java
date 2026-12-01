@@ -142,6 +142,8 @@
             </div>
             <div class="col-md-8 col-lg-5">
                 <div class="tarjeta-acceso">
+                    <img class="adorno-acceso" th:src="@{/images/adorno-acceso.svg}" alt="" aria-hidden="true"
+                         onerror="this.onerror=null;this.style.display='none';">
                     <div class="alert alert-danger" th:if="${param.error}">Credenciales inválidas</div>
                     <div class="alert alert-warning" th:if="${param.inactivo}">
                         Su cuenta está inactiva. Contacte al administrador

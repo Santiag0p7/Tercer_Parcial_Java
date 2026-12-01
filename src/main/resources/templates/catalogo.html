@@ -8,6 +8,10 @@
     <p class="etiqueta">Vitrina</p>
     <h1 class="h3 mb-3">Catálogo de productos</h1>
 
+    <p sec:authorize="!isAuthenticated()">
+        <a class="enlace-flecha" th:href="@{/}">← Volver al inicio</a>
+    </p>
+
     <div class="row g-3 align-items-center mb-4">
         <div class="col-12 col-md-5 col-lg-4">
             <label for="buscador" class="visually-hidden">Buscar por nombre</label>
@@ -37,9 +41,9 @@
     <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4" id="vitrina">
         <div class="col" th:each="p : ${productos}" th:attr="data-nombre=${#strings.toLowerCase(p.nombre)}">
             <article class="tarjeta-producto h-100">
-                <div class="tarjeta-producto-imagen" aria-hidden="true">
-                    <i class="bi bi-cake2" th:if="${p.tipo.name() == 'TORTA'}"></i>
-                    <i class="bi bi-cup-hot" th:unless="${p.tipo.name() == 'TORTA'}"></i>
+                <div class="tarjeta-producto-imagen">
+                    <img class="imagen-producto" th:src="@{${p.imagenEfectiva}}" th:alt="${p.nombre}" loading="lazy"
+                         onerror="this.onerror=null;this.src='/images/pastel-artesanal-default.svg';">
                 </div>
                 <div class="tarjeta-producto-cuerpo">
                     <span class="badge badge-tipo align-self-start" th:text="${p.tipo}">TORTA</span>

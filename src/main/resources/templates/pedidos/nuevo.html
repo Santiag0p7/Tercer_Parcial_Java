@@ -71,6 +71,9 @@
                             <div class="col" th:each="p : ${productos}">
                                 <div class="border rounded-4 p-3 h-100 d-flex flex-column gap-2">
                                     <input type="hidden" name="productoId" th:value="${p.id}">
+                                    <img class="imagen-producto rounded-3" th:src="@{${p.imagenEfectiva}}" th:alt="${p.nombre}"
+                                         loading="lazy"
+                                         onerror="this.onerror=null;this.src='/images/pastel-artesanal-default.svg';">
                                     <div class="d-flex justify-content-between align-items-start gap-2">
                                         <span class="fw-semibold" th:text="${p.nombre}">Producto</span>
                                         <span class="badge badge-tipo" th:text="${p.tipo}">TORTA</span>

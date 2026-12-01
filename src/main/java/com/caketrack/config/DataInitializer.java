@@ -33,7 +33,7 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private record ProductoSemilla(String nombre, TipoProducto tipo, String precio, String descripcion,
-                                   List<RecetaSemilla> receta) {
+                                   String imagen, List<RecetaSemilla> receta) {
     }
 
     /**
@@ -61,6 +61,7 @@ public class DataInitializer implements CommandLineRunner {
     private static final List<ProductoSemilla> PRODUCTOS = List.of(
             new ProductoSemilla("Torta Selva Negra Artesanal", TipoProducto.TORTA, "89000",
                     "Bizcocho de cacao húmedo con crema chantilly y frutos rojos frescos.",
+                    "/images/torta-chocolate.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "300"),
                             new RecetaSemilla("Cacao alcalino en polvo", "80"),
                             new RecetaSemilla("Huevos AA", "6"),
@@ -68,6 +69,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Frutos rojos variados", "250"))),
             new ProductoSemilla("Torta Red Velvet Clásica", TipoProducto.TORTA, "92000",
                     "Terciopelo rojo con frosting suave de queso crema y un toque de vainilla.",
+                    "/images/red-velvet.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "320"),
                             new RecetaSemilla("Cacao alcalino en polvo", "20"),
                             new RecetaSemilla("Huevos AA", "6"),
@@ -75,6 +77,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Colorante rojo natural", "15"))),
             new ProductoSemilla("Cheesecake de Frutos Rojos", TipoProducto.TORTA, "85000",
                     "Base crocante de galleta, crema de queso horneada y reducción de frutos rojos.",
+                    "/images/cheesecake.svg",
                     List.of(new RecetaSemilla("Queso crema", "500"),
                             new RecetaSemilla("Huevos AA", "4"),
                             new RecetaSemilla("Azúcar refinada", "200"),
@@ -82,6 +85,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Mantequilla sin sal", "120"))),
             new ProductoSemilla("Torta Tres Leches Tradicional", TipoProducto.TORTA, "78000",
                     "Bizcocho esponjoso bañado en tres leches y coronado con merengue suizo.",
+                    "/images/pastel-artesanal-default.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "280"),
                             new RecetaSemilla("Huevos AA", "6"),
                             new RecetaSemilla("Leche entera", "250"),
@@ -89,6 +93,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Crema de leche", "200"))),
             new ProductoSemilla("Torta de Chocolate Intenso & Ganache", TipoProducto.TORTA, "96000",
                     "Doble relleno de ganache de chocolate 70 % sobre bizcocho de cacao.",
+                    "/images/torta-chocolate.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "300"),
                             new RecetaSemilla("Cacao alcalino en polvo", "100"),
                             new RecetaSemilla("Chocolate semiamargo 70 %", "250"),
@@ -96,6 +101,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Mantequilla sin sal", "150"))),
             new ProductoSemilla("Torta de Fresas con Crema", TipoProducto.TORTA, "82000",
                     "Bizcocho de vainilla, crema batida artesanal y fresas frescas de temporada.",
+                    "/images/torta-fresa.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "300"),
                             new RecetaSemilla("Huevos AA", "6"),
                             new RecetaSemilla("Crema de leche", "400"),
@@ -103,6 +109,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Esencia de vainilla", "10"))),
             new ProductoSemilla("Torta de Arequipe y Almendras", TipoProducto.TORTA, "88000",
                     "Capas de vainilla, dulce de leche artesanal y almendras tostadas.",
+                    "/images/pastel-artesanal-default.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "300"),
                             new RecetaSemilla("Huevos AA", "6"),
                             new RecetaSemilla("Dulce de leche (Arequipe)", "350"),
@@ -110,6 +117,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Mantequilla sin sal", "150"))),
             new ProductoSemilla("Caja de 6 Cupcakes Surtidos", TipoProducto.POSTRE, "45000",
                     "Seis cupcakes decorados a mano: vainilla, chocolate y red velvet.",
+                    "/images/cupcakes.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "250"),
                             new RecetaSemilla("Azúcar refinada", "180"),
                             new RecetaSemilla("Mantequilla sin sal", "150"),
@@ -117,6 +125,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Cacao alcalino en polvo", "40"))),
             new ProductoSemilla("Brownie Melcochudo con Nueces (Pack x4)", TipoProducto.POSTRE, "38000",
                     "Cuatro brownies de chocolate semiamargo con cacao puro y textura melcochuda.",
+                    "/images/torta-chocolate.svg",
                     List.of(new RecetaSemilla("Chocolate semiamargo 70 %", "200"),
                             new RecetaSemilla("Mantequilla sin sal", "150"),
                             new RecetaSemilla("Azúcar refinada", "150"),
@@ -124,6 +133,7 @@ public class DataInitializer implements CommandLineRunner {
                             new RecetaSemilla("Cacao alcalino en polvo", "30"))),
             new ProductoSemilla("Torta Personalizada Base (15 Porciones)", TipoProducto.TORTA, "110000",
                     "Torta base configurable en sabor y relleno para eventos y celebraciones.",
+                    "/images/pastel-artesanal-default.svg",
                     List.of(new RecetaSemilla("Harina de trigo repostera", "400"),
                             new RecetaSemilla("Azúcar refinada", "250"),
                             new RecetaSemilla("Mantequilla sin sal", "200"),
@@ -226,6 +236,7 @@ public class DataInitializer implements CommandLineRunner {
             }
             Producto producto = new Producto(semilla.nombre(), semilla.tipo(),
                     new BigDecimal(semilla.precio()), semilla.descripcion());
+            producto.asignarImagen(semilla.imagen());
             for (RecetaSemilla item : semilla.receta()) {
                 Ingrediente ingrediente = ingredientesPorNombre.get(item.ingrediente().toLowerCase(Locale.ROOT));
                 if (ingrediente == null) {
