@@ -21,7 +21,7 @@ CakeTrack necesita un despliegue continuo. La aplicación se ejecuta en Render (
    - Etapa `runtime` con `eclipse-temurin:21-jre-alpine`, solo con el JRE y el JAR.
    - La JVM usa `-XX:MaxRAMPercentage=75.0` para respetar el límite de memoria del contenedor.
 2. **Configuración por variables de entorno**:
-   - `PORT` lo asigna Render; `server.port=${PORT:8080}`.
+   - `PORT` lo asigna Render; `server.port=${PORT:8097}`.
    - `DB_URL`, `DB_USER` y `DB_PASS` contienen la conexión a Clever Cloud. En `application.properties` solo existen valores por defecto para desarrollo local (`localhost`, `root`, contraseña vacía).
    - Ningún host, usuario ni contraseña real se escribe en archivos versionados.
 3. **Pool de conexiones acotado**: HikariCP con `maximum-pool-size=5` y `minimum-idle=1`.

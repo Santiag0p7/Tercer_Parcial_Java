@@ -10,5 +10,5 @@ RUN mvn -B clean package -DskipTests
 FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
 COPY --from=build /app/target/caketrack-0.0.1-SNAPSHOT.jar app.jar
-EXPOSE 8080
+EXPOSE 8097
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]
