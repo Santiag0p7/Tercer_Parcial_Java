@@ -20,6 +20,7 @@ Sistema de gestión para pastelería artesanal.
 * **Despliegue y Contenedores:** Docker (multi-stage build) desplegado en **Render**.
 * **Metodología de Desarrollo:** Scrum (3 Sprints) + **SDD (Spec-Driven Development)** con pruebas automatizadas (`JUnit 5` + `MockMvc`).
 * **Principio Arquitectónico:** Arquitectura monolítica limpia **sin capa `service`**, resolviendo las reglas de dominio, validaciones y transacciones directamente entre controladores (`@Controller`), entidades (`@Entity`) y repositorios (`JpaRepository`).
+* Render: https://tercer-parcial-java.onrender.com
 
 ---
 
@@ -67,24 +68,7 @@ El sistema gestiona la seguridad y vistas dinámicas mediante **Spring Security*
                               │
 [REPARTIDOR / CAJERO] Cobra ──┴──▶ ENTREGADO (Saldo $0)
 
-## Estructura del proyecto
 
-```
-caketrackproyecto/
-├── specs/          # Especificaciones (SDD)
-├── docs/adr/       # Decisiones de arquitectura
-├── ia/             # Bitácora de IA
-└── src/            # Código fuente
-    ├── main/java/com/caketrack/
-    │   ├── model/
-    │   ├── repository/
-    │   ├── controller/
-    │   └── config/
-    └── main/resources/
-        ├── application.properties
-        ├── templates/
-        └── static/
-```
 
 ## Requisitos
 
