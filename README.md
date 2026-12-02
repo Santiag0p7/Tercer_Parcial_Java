@@ -1,5 +1,6 @@
 # CakeTrack
 
+Autor: Jhoan Santiago Garcia Estupiñan
 Sistema de gestión para pastelería artesanal.
 
 ## Tecnología
