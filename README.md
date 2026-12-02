@@ -106,17 +106,6 @@ El proyecto cuenta con **7 suites de pruebas de integración y seguridad** ejecu
 
 ---
 
-## ⚙️ Ejecución Local y Credenciales de Prueba
-
-### Comandos de Ejecución
-
-```bash
-# 1. Ejecutar todas las pruebas automatizadas
-./mvnw test
-
-# 2. Iniciar la aplicación en el puerto 8097
-./mvnw spring-boot:run
-
 
 ## Requisitos
 
